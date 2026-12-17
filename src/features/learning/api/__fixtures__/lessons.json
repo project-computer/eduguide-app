@@ -1,0 +1,25 @@
+{
+  "lessons": [
+    {
+      "id": "lesson_variables",
+      "module_id": "module_expressions",
+      "course_id": "course_alpha",
+      "title": "What is a variable?",
+      "position": 1
+    },
+    {
+      "id": "lesson_terms",
+      "module_id": "module_expressions",
+      "course_id": "course_alpha",
+      "title": "Combining like terms",
+      "position": 2
+    },
+    {
+      "id": "lesson_one_step",
+      "module_id": "module_equations",
+      "course_id": "course_alpha",
+      "title": "Solving one-step equations",
+      "position": 1
+    }
+  ]
+}

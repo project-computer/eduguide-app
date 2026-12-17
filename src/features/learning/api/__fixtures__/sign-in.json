@@ -1,0 +1,10 @@
+{
+  "access_token": "synthetic-token-not-a-real-secret",
+  "token_type": "Bearer",
+  "expires_in": 3600,
+  "user": {
+    "id": "user_synthetic_1",
+    "display_name": "Sam Student",
+    "email": "sam.student@example.test"
+  }
+}

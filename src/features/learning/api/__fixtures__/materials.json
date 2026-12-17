@@ -1,0 +1,25 @@
+{
+  "materials": [
+    {
+      "id": "material_notes",
+      "title": "Lesson notes",
+      "kind": "document",
+      "url": "https://media.example.test/materials/lesson-variables-notes.pdf",
+      "text": null
+    },
+    {
+      "id": "material_practice",
+      "title": "Practice video",
+      "kind": "video",
+      "url": "https://media.example.test/materials/lesson-variables-practice.mp4",
+      "text": null
+    },
+    {
+      "id": "material_transcript",
+      "title": "Video transcript",
+      "kind": "text",
+      "url": null,
+      "text": "Synthetic transcript text for the practice video."
+    }
+  ]
+}

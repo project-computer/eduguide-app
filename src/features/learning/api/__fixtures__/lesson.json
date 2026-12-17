@@ -1,0 +1,10 @@
+{
+  "lesson": {
+    "id": "lesson_variables",
+    "module_id": "module_expressions",
+    "course_id": "course_alpha",
+    "title": "What is a variable?",
+    "position": 1,
+    "body": "A variable is a letter that stands for a number."
+  }
+}
