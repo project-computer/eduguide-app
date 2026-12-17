@@ -1,0 +1,16 @@
+{
+  "practice_sets": [
+    {
+      "id": "practice_set_algebra",
+      "title": "Algebra warm-up",
+      "description": "Synthetic practice set fixture about expressions and equations.",
+      "question_count": 3
+    },
+    {
+      "id": "practice_set_reading",
+      "title": "Reading warm-up",
+      "description": null,
+      "question_count": 1
+    }
+  ]
+}

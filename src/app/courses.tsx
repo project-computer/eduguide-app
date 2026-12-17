@@ -70,6 +70,17 @@ const CoursesScreen = () => {
               )}
             </RemoteStateView>
 
+            <Link href="/practice" asChild>
+              <Pressable style={({ pressed }) => (pressed ? styles.pressed : undefined)}>
+                <ThemedView type="backgroundSelected" style={styles.card}>
+                  <ThemedText type="smallBold">Practice</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    Rehearse a topic before an exam.
+                  </ThemedText>
+                </ThemedView>
+              </Pressable>
+            </Link>
+
             <Pressable
               onPress={() => {
                 void signOut();

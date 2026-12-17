@@ -75,7 +75,60 @@ const workspaceFoundation: Migration = {
   },
 };
 
-export const migrations: Migration[] = [workspaceFoundation];
+/**
+ * Schema v2: practice attempts. Attempts are account-scoped rows; answers hang
+ * off their attempt, so account scoping for answers is a join away. An answer
+ * is written locally as `pending` first and only becomes `saved` after the LMS
+ * acknowledged the exact value.
+ */
+const practiceAttempts: Migration = {
+  version: 2,
+  name: 'practice-attempts',
+  up: async (db) => {
+    await db.execAsync(`
+      CREATE TABLE practice_attempts (
+        id TEXT PRIMARY KEY NOT NULL,
+        account_id TEXT NOT NULL,
+        practice_set_id TEXT NOT NULL,
+        practice_set_title TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'in-progress'
+          CHECK (status IN ('in-progress', 'completed')),
+        started_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        completed_at TEXT,
+        score REAL,
+        max_score REAL,
+        correct_count INTEGER,
+        question_count INTEGER
+      );
+      CREATE INDEX practice_attempts_account_idx
+        ON practice_attempts (account_id, practice_set_id, status, started_at);
+
+      CREATE TABLE practice_answers (
+        attempt_id TEXT NOT NULL REFERENCES practice_attempts (id) ON DELETE CASCADE,
+        question_id TEXT NOT NULL,
+        question_index INTEGER NOT NULL,
+        value_kind TEXT NOT NULL CHECK (value_kind IN ('choice', 'text')),
+        choice_id TEXT,
+        text_value TEXT,
+        status TEXT NOT NULL DEFAULT 'pending'
+          CHECK (status IN ('pending', 'saved', 'failed')),
+        updated_at TEXT NOT NULL,
+        saved_at TEXT,
+        error_message TEXT,
+        PRIMARY KEY (attempt_id, question_id),
+        CHECK (
+          (value_kind = 'choice' AND choice_id IS NOT NULL AND text_value IS NULL)
+          OR (value_kind = 'text' AND text_value IS NOT NULL AND choice_id IS NULL)
+        )
+      );
+      CREATE INDEX practice_answers_attempt_idx
+        ON practice_answers (attempt_id, question_index);
+    `);
+  },
+};
+
+export const migrations: Migration[] = [workspaceFoundation, practiceAttempts];
 
 const assertOrdered = (list: Migration[]): Migration[] => {
   const ordered = [...list].sort((a, b) => a.version - b.version);

@@ -1,0 +1,35 @@
+{
+  "practice_set": {
+    "id": "practice_set_algebra",
+    "title": "Algebra warm-up",
+    "description": "Synthetic practice set fixture about expressions and equations.",
+    "question_count": 3
+  },
+  "questions": [
+    {
+      "id": "question_prime",
+      "type": "multiple_choice",
+      "prompt": "Which number is prime?",
+      "choices": [
+        { "id": "choice_4", "text": "4" },
+        { "id": "choice_5", "text": "5" },
+        { "id": "choice_9", "text": "9" }
+      ]
+    },
+    {
+      "id": "question_sum",
+      "type": "short_answer",
+      "prompt": "What is 2 + 2?",
+      "max_length": 40
+    },
+    {
+      "id": "question_expression",
+      "type": "multiple_choice",
+      "prompt": "Which expression means three more than x?",
+      "choices": [
+        { "id": "choice_x_plus_3", "text": "x + 3" },
+        { "id": "choice_3x", "text": "3x" }
+      ]
+    }
+  ]
+}
