@@ -7,8 +7,10 @@ import { describe, it } from 'node:test';
 import { migrations, runMigrations, type Migration } from '@/database/migrations';
 import { createTestDatabase } from './helpers/test-database';
 
+// A synthetic migration after the last real one, so the upgrade test keeps
+// exercising an older schema without reusing a shipped version.
 const addSyncState: Migration = {
-  version: 2,
+  version: (migrations.at(-1)?.version ?? 0) + 1,
   name: 'add-sync-state',
   up: async (db) => {
     await db.execAsync('CREATE TABLE sync_state (id TEXT PRIMARY KEY NOT NULL)');
@@ -34,7 +36,15 @@ describe('runMigrations', () => {
       "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name",
     );
     const names = tables.map((table) => table.name);
-    for (const table of ['workspaces', 'folders', 'notebooks', 'sections', 'pages']) {
+    for (const table of [
+      'workspaces',
+      'folders',
+      'notebooks',
+      'sections',
+      'pages',
+      'practice_attempts',
+      'practice_answers',
+    ]) {
       assert.ok(names.includes(table), `missing table ${table}`);
     }
     db.close();

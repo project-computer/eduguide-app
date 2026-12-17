@@ -34,7 +34,7 @@ export type RemoteResource<T> = {
 
 const isEmptyArray = (data: readonly unknown[]): boolean => data.length === 0;
 
-const useRemote = <T,>(
+export const useRemote = <T,>(
   load: (token: string) => Promise<T>,
   isEmpty?: (data: T) => boolean,
 ): RemoteResource<T> => {

@@ -19,6 +19,8 @@ const RootLayout = () => {
           <Stack.Screen name="courses" options={{ title: 'Courses' }} />
           <Stack.Screen name="course/[courseId]" options={{ title: 'Course' }} />
           <Stack.Screen name="lesson/[lessonId]" options={{ title: 'Lesson' }} />
+          <Stack.Screen name="practice/index" options={{ title: 'Practice' }} />
+          <Stack.Screen name="practice/[practiceSetId]" options={{ title: 'Practice attempt' }} />
         </Stack>
       </SessionProvider>
     </ThemeProvider>

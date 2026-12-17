@@ -7,9 +7,8 @@
  * for the private LMS contract; they are not meant to be real endpoints.
  */
 
-import { z } from 'zod';
-
-import { ApiError, type ApiClient } from './client';
+import type { ApiClient } from './client';
+import { parsePayload } from './payload';
 import {
   coursePayloadSchemaWithModules,
   coursesPayloadSchema,
@@ -63,21 +62,6 @@ const ENDPOINTS = {
 } as const;
 
 const DEFAULT_MAX_COURSE_PAGES = 20;
-
-const parsePayload = <S extends z.ZodType>(
-  schema: S,
-  payload: unknown,
-): z.infer<S> => {
-  const result = schema.safeParse(payload);
-  if (!result.success) {
-    throw new ApiError({
-      status: null,
-      code: 'invalid_response',
-      message: 'The LMS response did not match the expected format.',
-    });
-  }
-  return result.data;
-};
 
 const toUser = (payload: UserPayload): User => ({
   id: payload.id,
