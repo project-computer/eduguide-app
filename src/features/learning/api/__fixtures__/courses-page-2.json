@@ -1,0 +1,17 @@
+{
+  "courses": [
+    {
+      "id": "course_gamma",
+      "title": "Study Skills",
+      "summary": null,
+      "image_url": null
+    },
+    {
+      "id": "course_alpha",
+      "title": "Foundations of Algebra",
+      "summary": "Synthetic course fixture about expressions and equations.",
+      "image_url": null
+    }
+  ],
+  "next_cursor": null
+}

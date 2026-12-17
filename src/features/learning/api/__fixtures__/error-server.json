@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "server_error",
+    "message": "The LMS could not complete the request."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "courses": [
+    {
+      "id": "course_alpha",
+      "title": "Foundations of Algebra",
+      "summary": "Synthetic course fixture about expressions and equations.",
+      "image_url": null
+    },
+    {
+      "id": "course_beta",
+      "title": "Reading Skills",
+      "summary": "Synthetic course fixture about close reading.",
+      "image_url": "https://media.example.test/covers/reading.png"
+    }
+  ],
+  "next_cursor": "page_2"
+}

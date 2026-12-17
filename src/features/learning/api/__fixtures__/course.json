@@ -1,0 +1,20 @@
+{
+  "course": {
+    "id": "course_alpha",
+    "title": "Foundations of Algebra",
+    "summary": "Synthetic course fixture about expressions and equations.",
+    "image_url": null
+  },
+  "modules": [
+    {
+      "id": "module_expressions",
+      "title": "Expressions",
+      "position": 1
+    },
+    {
+      "id": "module_equations",
+      "title": "Equations",
+      "position": 2
+    }
+  ]
+}
