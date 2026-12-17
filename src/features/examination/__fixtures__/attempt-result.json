@@ -1,0 +1,14 @@
+{
+  "result": {
+    "attempt_id": "attempt_synthetic_1",
+    "examination_id": "exam_synthetic_1",
+    "submission_id": "submit:attempt_synthetic_1:sub_synthetic_1",
+    "status": "submitted",
+    "score": 8,
+    "max_score": 10,
+    "passed": true,
+    "message": "Synthetic result fixture. It is not a real grade.",
+    "submitted_at": "2026-01-01T12:42:00Z"
+  },
+  "server_time": "2026-01-01T12:42:01Z"
+}

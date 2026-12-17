@@ -1,0 +1,8 @@
+{
+  "operation_id": "answer:attempt_synthetic_1:question_choice_1:op_synthetic_1",
+  "question_id": "question_choice_1",
+  "answer": { "kind": "choice", "choice_ids": ["choice_b"] },
+  "revision": 3,
+  "saved_at": "2026-01-01T12:00:30Z",
+  "server_time": "2026-01-01T12:00:31Z"
+}

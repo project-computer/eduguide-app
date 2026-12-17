@@ -81,6 +81,17 @@ const CoursesScreen = () => {
               </Pressable>
             </Link>
 
+            <Link href="/examinations" asChild>
+              <Pressable style={({ pressed }) => (pressed ? styles.pressed : undefined)}>
+                <ThemedView type="backgroundSelected" style={styles.card}>
+                  <ThemedText type="smallBold">Examinations</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    Timed attempts with server-controlled timers.
+                  </ThemedText>
+                </ThemedView>
+              </Pressable>
+            </Link>
+
             <Pressable
               onPress={() => {
                 void signOut();

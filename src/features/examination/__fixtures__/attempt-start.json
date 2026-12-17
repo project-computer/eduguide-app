@@ -1,0 +1,19 @@
+{
+  "attempt": {
+    "id": "attempt_synthetic_1",
+    "examination_id": "exam_synthetic_1",
+    "status": "in_progress",
+    "started_at": "2026-01-01T12:00:00Z",
+    "expires_at": "2026-01-01T13:00:00Z",
+    "revision": 2
+  },
+  "server_time": "2026-01-01T12:00:04Z",
+  "answers": [
+    {
+      "question_id": "question_choice_1",
+      "answer": { "kind": "choice", "choice_ids": ["choice_a"] },
+      "revision": 2,
+      "saved_at": "2026-01-01T12:00:03Z"
+    }
+  ]
+}

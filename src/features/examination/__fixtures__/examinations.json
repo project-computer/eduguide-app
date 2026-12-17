@@ -1,0 +1,20 @@
+{
+  "examinations": [
+    {
+      "id": "exam_synthetic_1",
+      "title": "Synthetic Algebra Check",
+      "description": "A synthetic examination used by tests. It is not real content.",
+      "question_count": 3,
+      "duration_minutes": 60,
+      "availability": "available"
+    },
+    {
+      "id": "exam_synthetic_2",
+      "title": "Synthetic Geometry Check",
+      "description": null,
+      "question_count": 2,
+      "duration_minutes": null,
+      "availability": "upcoming"
+    }
+  ]
+}

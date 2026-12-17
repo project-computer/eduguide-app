@@ -7,10 +7,11 @@ import { describe, it } from 'node:test';
 import { migrations, runMigrations, type Migration } from '@/database/migrations';
 import { createTestDatabase } from './helpers/test-database';
 
-// A synthetic migration after the last real one, so the upgrade test keeps
-// exercising an older schema without reusing a shipped version.
+// Kept after the last real migration so this test never collides with one.
+const NEXT_VERSION = (migrations.at(-1)?.version ?? 0) + 1;
+
 const addSyncState: Migration = {
-  version: (migrations.at(-1)?.version ?? 0) + 1,
+  version: NEXT_VERSION,
   name: 'add-sync-state',
   up: async (db) => {
     await db.execAsync('CREATE TABLE sync_state (id TEXT PRIMARY KEY NOT NULL)');
@@ -44,6 +45,8 @@ describe('runMigrations', () => {
       'pages',
       'practice_attempts',
       'practice_answers',
+      'examination_attempts',
+      'examination_answers',
     ]) {
       assert.ok(names.includes(table), `missing table ${table}`);
     }
