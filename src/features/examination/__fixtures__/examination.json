@@ -1,0 +1,40 @@
+{
+  "examination": {
+    "id": "exam_synthetic_1",
+    "title": "Synthetic Algebra Check",
+    "description": "A synthetic examination used by tests. It is not real content.",
+    "question_count": 3,
+    "duration_minutes": 60,
+    "availability": "available",
+    "instructions": "Answer every question. The timer is controlled by the server.",
+    "questions": [
+      {
+        "id": "question_choice_1",
+        "position": 1,
+        "prompt": "Which expression is equivalent to 2(x + 3)?",
+        "type": "single_choice",
+        "choices": [
+          { "id": "choice_a", "label": "2x + 3" },
+          { "id": "choice_b", "label": "2x + 6" }
+        ]
+      },
+      {
+        "id": "question_multiple_1",
+        "position": 2,
+        "prompt": "Select every even number.",
+        "type": "multiple_choice",
+        "choices": [
+          { "id": "choice_two", "label": "2" },
+          { "id": "choice_three", "label": "3" },
+          { "id": "choice_four", "label": "4" }
+        ]
+      },
+      {
+        "id": "question_text_1",
+        "position": 3,
+        "prompt": "Explain what a variable is.",
+        "type": "short_answer"
+      }
+    ]
+  }
+}

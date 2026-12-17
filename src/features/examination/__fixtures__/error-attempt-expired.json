@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "attempt_expired",
+    "message": "This attempt expired at 13:00 and can no longer accept answers."
+  }
+}

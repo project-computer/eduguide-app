@@ -1,0 +1,14 @@
+{
+  "result": {
+    "attempt_id": "attempt_synthetic_2",
+    "examination_id": "exam_synthetic_1",
+    "submission_id": "submit:attempt_synthetic_2:sub_synthetic_2",
+    "status": "expired",
+    "score": null,
+    "max_score": null,
+    "passed": null,
+    "message": "The attempt expired before it was submitted.",
+    "submitted_at": null
+  },
+  "server_time": "2026-01-01T13:00:01Z"
+}

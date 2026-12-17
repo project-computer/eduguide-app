@@ -128,7 +128,55 @@ const practiceAttempts: Migration = {
   },
 };
 
-export const migrations: Migration[] = [workspaceFoundation, practiceAttempts];
+/**
+ * Schema v3: examination attempts and their answers. Both tables are
+ * account-scoped, and answers cascade with their attempt so a deleted attempt
+ * can never leave orphaned student work behind. The server timestamps and the
+ * device time at capture are stored together so the timer survives a restart
+ * without trusting the device clock.
+ */
+const examinationPersistence: Migration = {
+  version: 3,
+  name: 'examination-persistence',
+  up: async (db) => {
+    await db.execAsync(`
+      CREATE TABLE examination_attempts (
+        id TEXT PRIMARY KEY NOT NULL,
+        account_id TEXT NOT NULL,
+        examination_id TEXT NOT NULL,
+        examination_title TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL,
+        started_at TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        server_time TEXT NOT NULL,
+        device_time_ms INTEGER NOT NULL,
+        offline_answering TEXT NOT NULL DEFAULT 'forbidden',
+        submission_id TEXT,
+        revision INTEGER NOT NULL DEFAULT 0,
+        result_json TEXT,
+        updated_at TEXT NOT NULL
+      );
+      CREATE INDEX examination_attempts_account_idx
+        ON examination_attempts (account_id, examination_id, updated_at);
+
+      CREATE TABLE examination_answers (
+        attempt_id TEXT NOT NULL REFERENCES examination_attempts (id) ON DELETE CASCADE,
+        account_id TEXT NOT NULL,
+        question_id TEXT NOT NULL,
+        answer_json TEXT,
+        revision INTEGER NOT NULL,
+        save_state TEXT NOT NULL,
+        operation_id TEXT,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (attempt_id, question_id)
+      );
+      CREATE INDEX examination_answers_pending_idx
+        ON examination_answers (account_id, save_state, updated_at);
+    `);
+  },
+};
+
+export const migrations: Migration[] = [workspaceFoundation, practiceAttempts, examinationPersistence];
 
 const assertOrdered = (list: Migration[]): Migration[] => {
   const ordered = [...list].sort((a, b) => a.version - b.version);
