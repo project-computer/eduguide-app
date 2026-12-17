@@ -1,0 +1,47 @@
+{
+  "format_version": 1,
+  "page_id": "page-unknown-fields",
+  "coordinate_system": "points-top-left",
+  "page_size": { "width": 300, "height": 200 },
+  "x_experiment": { "name": "handwriting-v2", "enabled": true },
+  "strokes": [
+    {
+      "id": "stroke-1",
+      "points": [
+        { "x": 10, "y": 20, "x_hold_ms": 12 },
+        { "x": 14, "y": 24 }
+      ],
+      "tool": "pen",
+      "color": "#000000",
+      "width": 1.5,
+      "opacity": 0.9,
+      "x_pressure_curve": "linear",
+      "timestamp": "2026-02-03T09:15:00.000Z"
+    }
+  ],
+  "text_elements": [
+    {
+      "id": "text-1",
+      "x": 10,
+      "y": 40,
+      "text": "hello",
+      "x_font_family": "Chalkboard SE"
+    }
+  ],
+  "image_elements": [
+    {
+      "id": "image-1",
+      "x": 10,
+      "y": 50,
+      "width": 10,
+      "height": 10,
+      "mime_type": "image/png",
+      "data": "iVBORw0KGgo=",
+      "x_alt_text": "a small dot"
+    }
+  ],
+  "metadata": {
+    "title": "Unknown fields",
+    "x_ocr_language": "en"
+  }
+}
