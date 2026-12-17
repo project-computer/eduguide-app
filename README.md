@@ -27,8 +27,8 @@ macOS build path; see the tracking issue.
 ## Run locally
 
 ```bash
-npm install
-npx expo start
+pnpm install
+pnpm exec expo start
 ```
 
 You need a development build or Xcode/Android Studio for native modules; Expo Go
@@ -38,7 +38,7 @@ is not the target environment.
 
 `.github/workflows/mobile.yml` runs on a public repository:
 
-- **check** - `npm ci`, TypeScript, tests.
+- **check** - `pnpm install --frozen-lockfile`, TypeScript, tests.
 - **android** - `expo prebuild`, Gradle `assembleDebug`, APK artifact and the
   `mobile-latest` release upload.
 
@@ -51,6 +51,9 @@ promise of support.
 src/app/        expo-router routes
 src/components/ shared UI
 src/constants/  theme and tokens
+src/database/   SQLite client, migrations and schema
+src/features/   feature modules (workspace repositories first)
+src/utils/      shared helpers
 ```
 
 ## License
