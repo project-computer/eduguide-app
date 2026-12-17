@@ -12,7 +12,7 @@ material.
 Every non-PR run of the `mobile` workflow publishes a debug-signed APK to the
 rolling pre-release:
 
-1. Open <https://github.com/clickCA/eduguide-app/releases/tag/mobile-latest>.
+1. Open <https://github.com/project-computer/eduguide-app/releases/tag/mobile-latest>.
 2. Download `app-debug.apk`.
 3. Allow installs from the browser/file manager you use ("Install unknown apps"),
    then open the APK.
