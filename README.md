@@ -1,56 +1,59 @@
-# Welcome to your Expo app 👋
+# EduGuide app
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The Learning Workspace mobile client: Expo + React Native + TypeScript.
 
-## Get started
+This repository is the **client only**. The backend, database, course content and
+examination records stay in the private EduGuide repository. Nothing here should
+ever contain backend source, customer data, secrets or unpublished course
+material.
 
-1. Install dependencies
+## Sideload a build (Android)
 
-   ```bash
-   npm install
-   ```
+Every non-PR run of the `mobile` workflow publishes a debug-signed APK to the
+rolling pre-release:
 
-2. Start the app
+1. Open <https://github.com/clickCA/eduguide-app/releases/tag/mobile-latest>.
+2. Download `app-debug.apk`.
+3. Allow installs from the browser/file manager you use ("Install unknown apps"),
+   then open the APK.
 
-   ```bash
-   npx expo start
-   ```
+The APK is debug-signed: fine for testing, not for the Play Store.
 
-In the output, you'll find options to open the app in a
+## Sideload a build (iOS)
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Not wired up yet. A device install needs an Apple ID / signing decision and a
+macOS build path; see the tracking issue.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run locally
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+You need a development build or Xcode/Android Studio for native modules; Expo Go
+is not the target environment.
 
-### Other setup steps
+## CI
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+`.github/workflows/mobile.yml` runs on a public repository:
 
-## Learn more
+- **check** - `npm ci`, TypeScript, tests.
+- **android** - `expo prebuild`, Gradle `assembleDebug`, APK artifact and the
+  `mobile-latest` release upload.
 
-To learn more about developing your project with Expo, look at the following resources:
+Public visibility exists so the CI minutes are free; publishing a build is not a
+promise of support.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Layout
 
-## Join the community
+```
+src/app/        expo-router routes
+src/components/ shared UI
+src/constants/  theme and tokens
+```
 
-Join our community of developers creating universal apps.
+## License
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+The Expo template this project was created from ships the MIT license in
+`LICENSE`; the project's own license is still to be decided.

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "eduguide-app",
+    "name": "EduGuide",
     "slug": "eduguide-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,9 +8,12 @@
     "scheme": "eduguideapp",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.clickca.eduguide",
+      "supportsTablet": true
     },
     "android": {
+      "package": "com.clickca.eduguide",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
