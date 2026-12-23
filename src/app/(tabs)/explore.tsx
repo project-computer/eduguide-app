@@ -1,70 +1,41 @@
 import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Platform, StyleSheet, Switch, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ExternalLink } from '@/components/external-link';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { Collapsible } from '@/components/ui/collapsible';
+import { Button, Card, PageHeader, Screen } from '@/components/ui';
 import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { BottomTabInset } from '@/constants/theme';
 import { useAnalytics } from '@/features/analytics/provider';
 import { useTheme } from '@/hooks/use-theme';
+import { radii, spacing } from '@/theme';
 
-export default function TabTwoScreen() {
+const TabTwoScreen = () => {
   const safeAreaInsets = useSafeAreaInsets();
   const analytics = useAnalytics();
-  const insets = {
-    ...safeAreaInsets,
-    bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
-  };
   const theme = useTheme();
 
-  const contentPlatformStyle = Platform.select({
-    android: {
-      paddingTop: insets.top,
-      paddingLeft: insets.left,
-      paddingRight: insets.right,
-      paddingBottom: insets.bottom,
-    },
-    web: {
-      paddingTop: Spacing.six,
-      paddingBottom: Spacing.four,
-    },
-  });
-
   return (
-    <ScrollView
-      style={[styles.scrollView, { backgroundColor: theme.background }]}
-      contentInset={insets}
-      contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}>
-      <ThemedView style={styles.container}>
-        <ThemedView style={styles.titleContainer}>
-          <ThemedText type="subtitle">Explore</ThemedText>
-          <ThemedText style={styles.centerText} themeColor="textSecondary">
-            This starter app includes example{'\n'}code to help you get started.
-          </ThemedText>
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: theme.background }]}
+      edges={['top']}>
+      <Screen
+        contentStyle={{
+          paddingBottom: safeAreaInsets.bottom + BottomTabInset + spacing.xxl,
+        }}>
+        <PageHeader
+          title="Explore"
+          description="Library, settings and developer references."
+          icon="explore"
+        />
 
-          <ExternalLink href="https://docs.expo.dev" asChild>
-            <Pressable style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type="backgroundElement" style={styles.linkButton}>
-                <ThemedText type="link">Expo documentation</ThemedText>
-                <SymbolView
-                  tintColor={theme.text}
-                  name={{ ios: 'arrow.up.right.square', android: 'link', web: 'link' }}
-                  size={12}
-                />
-              </ThemedView>
-            </Pressable>
-          </ExternalLink>
-        </ThemedView>
-
-        <ThemedView style={styles.sectionsWrapper}>
-          <ThemedView type="backgroundElement" style={styles.privacyCard}>
+        <Card style={styles.privacyCard}>
+          <View style={styles.privacyRow}>
             <View style={styles.privacyCopy}>
-              <ThemedText type="smallBold">Usage analytics</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="labelStrong">Usage analytics</ThemedText>
+              <ThemedText type="caption" themeColor="mutedForeground">
                 Share anonymous usage and error events. Note contents, file names and tokens are
                 never sent.
               </ThemedText>
@@ -74,17 +45,23 @@ export default function TabTwoScreen() {
               disabled={!analytics.ready}
               value={analytics.enabled}
               onValueChange={analytics.setEnabled}
+              trackColor={{ false: theme.input, true: theme.primary }}
+              thumbColor={theme.background}
             />
-          </ThemedView>
+          </View>
+        </Card>
+
+        <View style={styles.sections}>
+          <ThemedText type="subheading">Learn more</ThemedText>
 
           <Collapsible title="File-based routing">
-            <ThemedText type="small">
-              This app has two screens: <ThemedText type="code">src/app/index.tsx</ThemedText> and{' '}
-              <ThemedText type="code">src/app/explore.tsx</ThemedText>
+            <ThemedText type="label">
+              This app has two tabs: <ThemedText type="code">src/app/(tabs)/index.tsx</ThemedText>{' '}
+              and <ThemedText type="code">src/app/(tabs)/explore.tsx</ThemedText>
             </ThemedText>
-            <ThemedText type="small">
+            <ThemedText type="label">
               The layout file in <ThemedText type="code">src/app/_layout.tsx</ThemedText> sets up
-              the tab navigator.
+              the stack navigator.
             </ThemedText>
             <ExternalLink href="https://docs.expo.dev/router/introduction">
               <ThemedText type="linkPrimary">Learn more</ThemedText>
@@ -92,22 +69,22 @@ export default function TabTwoScreen() {
           </Collapsible>
 
           <Collapsible title="Android, iOS, and web support">
-            <ThemedView type="backgroundElement" style={styles.collapsibleContent}>
-              <ThemedText type="small">
+            <View style={styles.collapsibleContent}>
+              <ThemedText type="label">
                 You can open this project on Android, iOS, and the web. To open the web version,
-                press <ThemedText type="smallBold">w</ThemedText> in the terminal running this
+                press <ThemedText type="labelStrong">w</ThemedText> in the terminal running this
                 project.
               </ThemedText>
               <Image
                 source={require('@/assets/images/tutorial-web.png')}
                 style={styles.imageTutorial}
               />
-            </ThemedView>
+            </View>
           </Collapsible>
 
           <Collapsible title="Images">
-            <ThemedText type="small">
-              For static images, you can use the <ThemedText type="code">@2x</ThemedText> and{' '}
+            <ThemedText type="label">
+              For static images, use the <ThemedText type="code">@2x</ThemedText> and{' '}
               <ThemedText type="code">@3x</ThemedText> suffixes to provide files for different
               screen densities.
             </ThemedText>
@@ -118,10 +95,10 @@ export default function TabTwoScreen() {
           </Collapsible>
 
           <Collapsible title="Light and dark mode components">
-            <ThemedText type="small">
+            <ThemedText type="label">
               This template has light and dark mode support. The{' '}
               <ThemedText type="code">useColorScheme()</ThemedText> hook lets you inspect what the
-              user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
+              user&apos;s current color scheme is, so you can adjust UI colors accordingly.
             </ThemedText>
             <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
               <ThemedText type="linkPrimary">Learn more</ThemedText>
@@ -129,77 +106,52 @@ export default function TabTwoScreen() {
           </Collapsible>
 
           <Collapsible title="Animations">
-            <ThemedText type="small">
+            <ThemedText type="label">
               This template includes an example of an animated component. The{' '}
               <ThemedText type="code">src/components/ui/collapsible.tsx</ThemedText> component uses
               the powerful <ThemedText type="code">react-native-reanimated</ThemedText> library to
               animate opening this hint.
             </ThemedText>
           </Collapsible>
-        </ThemedView>
+        </View>
+
+        <ExternalLink href="https://docs.expo.dev" asChild>
+          <Button label="Expo documentation" variant="outline" />
+        </ExternalLink>
+
         {Platform.OS === 'web' && <WebBadge />}
-      </ThemedView>
-    </ScrollView>
+      </Screen>
+    </SafeAreaView>
   );
-}
+};
 
 const styles = StyleSheet.create({
-  scrollView: {
+  safeArea: {
     flex: 1,
   },
-  contentContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-  },
-  container: {
-    maxWidth: MaxContentWidth,
-    flexGrow: 1,
-  },
-  titleContainer: {
-    gap: Spacing.three,
-    alignItems: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.six,
-  },
-  centerText: {
-    textAlign: 'center',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  linkButton: {
-    flexDirection: 'row',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.five,
-    justifyContent: 'center',
-    gap: Spacing.one,
-    alignItems: 'center',
-  },
-  sectionsWrapper: {
-    gap: Spacing.five,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
-  },
   privacyCard: {
+    padding: spacing.lg,
+  },
+  privacyRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.three,
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
+    gap: spacing.md,
   },
   privacyCopy: {
     flex: 1,
-    gap: Spacing.one,
+    gap: spacing.xxs,
+  },
+  sections: {
+    gap: spacing.md,
   },
   collapsibleContent: {
     alignItems: 'center',
+    gap: spacing.sm,
   },
   imageTutorial: {
     width: '100%',
     aspectRatio: 296 / 171,
-    borderRadius: Spacing.three,
-    marginTop: Spacing.two,
+    borderRadius: radii.lg,
   },
   imageReact: {
     width: 100,
@@ -207,3 +159,5 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
 });
+
+export default TabTwoScreen;

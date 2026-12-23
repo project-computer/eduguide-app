@@ -9,6 +9,7 @@ import { createConsoleTransport } from '@/features/analytics/client';
 import type { AnalyticsPlatform } from '@/features/analytics/event-schema';
 import { AnalyticsProvider, useAnalytics } from '@/features/analytics/provider';
 import { SessionProvider } from '@/features/auth/session-context';
+import { darkColors, lightColors } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -27,6 +28,24 @@ const analyticsPlatform = (): AnalyticsPlatform => {
   }
 };
 
+const navigationTheme = (scheme: 'light' | 'dark') => {
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const colors = scheme === 'dark' ? darkColors : lightColors;
+
+  return {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: colors.primary,
+      background: colors.background,
+      card: colors.background,
+      text: colors.foreground,
+      border: colors.border,
+      notification: colors.destructive,
+    },
+  };
+};
+
 const RootNavigator = () => {
   const { ready, track } = useAnalytics();
   const reportedOpen = useRef(false);
@@ -39,7 +58,11 @@ const RootNavigator = () => {
 
   return (
     <SessionProvider>
-      <Stack>
+      <Stack
+        screenOptions={{
+          headerBackButtonDisplayMode: 'minimal',
+          headerTitleStyle: { fontWeight: '700' },
+        }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="sign-in" options={{ title: 'Sign in' }} />
         <Stack.Screen name="courses" options={{ title: 'Courses' }} />
@@ -60,8 +83,10 @@ const RootNavigator = () => {
 
 const RootLayout = () => {
   const colorScheme = useColorScheme();
+  const scheme = colorScheme === 'dark' ? 'dark' : 'light';
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={navigationTheme(scheme)}>
       <AnimatedSplashOverlay />
       <AnalyticsProvider
         transport={analyticsTransport}

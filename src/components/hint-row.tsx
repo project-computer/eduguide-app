@@ -1,35 +1,42 @@
 import type { ReactNode } from 'react';
 import { View, StyleSheet } from 'react-native';
 
-import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
+import { useTheme } from '@/hooks/use-theme';
+import { radii, spacing } from '@/theme';
 
-import { Spacing } from '@/constants/theme';
+import { ThemedText } from './themed-text';
 
 type HintRowProps = {
   title?: string;
   hint?: ReactNode;
 };
 
-export function HintRow({ title = 'Try editing', hint = 'app/index.tsx' }: HintRowProps) {
+export const HintRow = ({ title = 'Try editing', hint = 'app/index.tsx' }: HintRowProps) => {
+  const theme = useTheme();
+
   return (
     <View style={styles.stepRow}>
-      <ThemedText type="small">{title}</ThemedText>
-      <ThemedView type="backgroundSelected" style={styles.codeSnippet}>
-        <ThemedText themeColor="textSecondary">{hint}</ThemedText>
-      </ThemedView>
+      <ThemedText type="label">{title}</ThemedText>
+      <View style={[styles.codeSnippet, { backgroundColor: theme.muted }]}>
+        <ThemedText type="caption" themeColor="mutedForeground">
+          {hint}
+        </ThemedText>
+      </View>
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   stepRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
+    gap: spacing.sm,
   },
   codeSnippet: {
-    borderRadius: Spacing.two,
-    paddingVertical: Spacing.half,
-    paddingHorizontal: Spacing.two,
+    borderRadius: radii.sm,
+    paddingVertical: spacing.xxs,
+    paddingHorizontal: spacing.sm,
+    flexShrink: 1,
   },
 });

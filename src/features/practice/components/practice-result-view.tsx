@@ -1,14 +1,17 @@
 import { Link } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Badge, Button, Card, PageHeader } from '@/components/ui';
 import { StatusMessage } from '@/features/learning/components/remote-state-view';
+import { useTheme } from '@/hooks/use-theme';
+import { spacing } from '@/theme';
 
 import type { PracticeResult } from '../api/types';
 
 export const PracticeResultView = ({ result }: { result: PracticeResult | null }) => {
+  const theme = useTheme();
+
   if (result === null) {
     return (
       <StatusMessage
@@ -19,41 +22,40 @@ export const PracticeResultView = ({ result }: { result: PracticeResult | null }
   }
 
   return (
-    <ThemedView style={styles.stack}>
-      <ThemedText type="subtitle">Practice complete</ThemedText>
-      <ThemedView type="backgroundElement" style={styles.card}>
-        <ThemedText type="smallBold">Your result from the LMS</ThemedText>
-        <ThemedText type="subtitle">
+    <View style={styles.stack}>
+      <PageHeader
+        title="Practice complete"
+        description="Your result from the LMS"
+        icon="checkCircle"
+        actions={<Badge variant="success">Submitted</Badge>}
+      />
+      <Card style={styles.card}>
+        <ThemedText type="overline" themeColor="mutedForeground">
+          SCORE
+        </ThemedText>
+        <ThemedText type="display" style={{ color: theme.primary }}>
           {result.score} / {result.maxScore}
         </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="label" themeColor="mutedForeground">
           {result.correctCount} of {result.questionCount} questions correct
         </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="mutedForeground">
           Completed {new Date(result.completedAt).toLocaleString()}
         </ThemedText>
-      </ThemedView>
+      </Card>
       <Link href="/practice" asChild>
-        <Pressable style={({ pressed }) => (pressed ? styles.pressed : undefined)}>
-          <ThemedText type="linkPrimary">Back to practice sets</ThemedText>
-        </Pressable>
+        <Button label="Back to practice sets" variant="secondary" />
       </Link>
-    </ThemedView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   stack: {
-    gap: Spacing.three,
-    alignItems: 'flex-start',
+    gap: spacing.xxl,
   },
   card: {
-    alignSelf: 'stretch',
-    gap: Spacing.one,
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
-  },
-  pressed: {
-    opacity: 0.7,
+    gap: spacing.xs,
+    padding: spacing.xl,
   },
 });

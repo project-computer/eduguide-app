@@ -1,15 +1,23 @@
 import { Link, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
-import type { LessonSummary } from '@/features/learning/api/types';
 import {
-  RemoteStateView,
-  RetryButton,
-} from '@/features/learning/components/remote-state-view';
+  Badge,
+  Card,
+  ErrorState,
+  Icon,
+  PageHeader,
+  Screen,
+  Spinner,
+} from '@/components/ui';
+import type { LessonSummary } from '@/features/learning/api/types';
+import { RemoteStateView } from '@/features/learning/components/remote-state-view';
 import { useCourse, useLessons, type RemoteResource } from '@/features/learning/hooks';
+import { useBreakpoint } from '@/hooks/use-breakpoint';
+import { useTheme } from '@/hooks/use-theme';
+import { isTablet } from '@/theme/responsive';
+import { radii, spacing } from '@/theme';
 
 const LessonList = ({
   moduleId,
@@ -19,63 +27,72 @@ const LessonList = ({
   lessons: RemoteResource<LessonSummary[]>;
 }) => {
   const { state } = lessons;
+  const theme = useTheme();
 
   if (state.status === 'ready') {
     const moduleLessons = state.data.filter((lesson) => lesson.moduleId === moduleId);
     if (moduleLessons.length === 0) {
       return (
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="mutedForeground">
           No lessons in this module yet.
         </ThemedText>
       );
     }
     return (
-      <ThemedView style={styles.lessonList}>
-        {moduleLessons.map((lesson) => (
+      <View style={styles.lessonList}>
+        {moduleLessons.map((lesson, index) => (
           <Link
             key={lesson.id}
             href={{ pathname: '/lesson/[lessonId]', params: { lessonId: lesson.id } }}
             asChild>
-            <Pressable style={({ pressed }) => (pressed ? styles.pressed : undefined)}>
-              <ThemedView type="backgroundSelected" style={styles.lessonRow}>
-                <ThemedText type="small">{lesson.title}</ThemedText>
-              </ThemedView>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={lesson.title}
+              style={({ pressed }) => [
+                styles.lessonRow,
+                { borderColor: theme.border },
+                pressed && styles.pressed,
+              ]}>
+              <View style={[styles.lessonIndex, { backgroundColor: theme.muted }]}>
+                <ThemedText type="caption" themeColor="mutedForeground">
+                  {index + 1}
+                </ThemedText>
+              </View>
+              <ThemedText type="label" style={styles.flex} numberOfLines={2}>
+                {lesson.title}
+              </ThemedText>
+              <Icon name="chevronRight" size={16} tintColor={theme.mutedForeground} />
             </Pressable>
           </Link>
         ))}
-      </ThemedView>
+      </View>
     );
   }
 
   if (state.status === 'loading') {
-    return (
-      <ThemedText type="small" themeColor="textSecondary">
-        Loading lessons…
-      </ThemedText>
-    );
+    return <Spinner label="Loading lessons…" />;
   }
 
   if (state.status === 'error') {
     return (
-      <ThemedView style={styles.stack}>
-        <ThemedText type="small" themeColor="textSecondary">
-          {state.message}
-        </ThemedText>
-        <RetryButton onRetry={lessons.reload} />
-      </ThemedView>
+      <ErrorState
+        title="Could not load lessons"
+        message={state.message}
+        onRetry={lessons.reload}
+      />
     );
   }
 
   if (state.status === 'empty') {
     return (
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="mutedForeground">
         No lessons yet.
       </ThemedText>
     );
   }
 
   return (
-    <ThemedText type="small" themeColor="textSecondary">
+    <ThemedText type="caption" themeColor="mutedForeground">
       Sign in to see lessons.
     </ThemedText>
   );
@@ -85,69 +102,86 @@ const CourseScreen = () => {
   const { courseId } = useLocalSearchParams<{ courseId: string }>();
   const course = useCourse(courseId);
   const lessons = useLessons(courseId);
+  const breakpoint = useBreakpoint();
+  const tablet = isTablet(breakpoint);
 
   return (
-    <ThemedView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <RemoteStateView
-          state={course.state}
-          onRetry={course.reload}
-          emptyMessage="This course has no content yet.">
-          {(detail) => (
-            <ThemedView style={styles.stack}>
-              <ThemedText type="subtitle">{detail.title}</ThemedText>
-              {detail.summary === null ? null : (
-                <ThemedText type="small" themeColor="textSecondary">
-                  {detail.summary}
-                </ThemedText>
-              )}
+    <Screen>
+      <RemoteStateView
+        state={course.state}
+        onRetry={course.reload}
+        emptyMessage="This course has no content yet.">
+        {(detail) => (
+          <View style={styles.stack}>
+            <PageHeader
+              title={detail.title}
+              description={detail.summary ?? undefined}
+              icon="book"
+              actions={<Badge variant="secondary">{detail.modules.length} modules</Badge>}
+            />
 
-              {detail.modules.length === 0 ? (
-                <ThemedText type="small" themeColor="textSecondary">
-                  This course has no modules yet.
-                </ThemedText>
-              ) : (
-                detail.modules.map((module) => (
-                  <ThemedView key={module.id} type="backgroundElement" style={styles.moduleCard}>
-                    <ThemedText type="smallBold">{module.title}</ThemedText>
+            {detail.modules.length === 0 ? (
+              <ThemedText type="label" themeColor="mutedForeground">
+                This course has no modules yet.
+              </ThemedText>
+            ) : (
+              <View style={[styles.moduleGrid, tablet && styles.moduleGridTablet]}>
+                {detail.modules.map((module) => (
+                  <Card key={module.id} style={[styles.moduleCard, tablet && styles.moduleCardTablet]}>
+                    <ThemedText type="subheading">{module.title}</ThemedText>
                     <LessonList moduleId={module.id} lessons={lessons} />
-                  </ThemedView>
-                ))
-              )}
-            </ThemedView>
-          )}
-        </RemoteStateView>
-      </ScrollView>
-    </ThemedView>
+                  </Card>
+                ))}
+              </View>
+            )}
+          </View>
+        )}
+      </RemoteStateView>
+    </Screen>
   );
-}
+};
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    padding: Spacing.four,
-    gap: Spacing.three,
-    maxWidth: 720,
-    width: '100%',
-    alignSelf: 'center',
-  },
   stack: {
-    gap: Spacing.three,
+    gap: spacing.xxl,
+  },
+  moduleGrid: {
+    gap: spacing.lg,
+  },
+  moduleGridTablet: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
   },
   moduleCard: {
-    gap: Spacing.two,
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
+    gap: spacing.md,
+    padding: spacing.lg,
+  },
+  moduleCardTablet: {
+    flexBasis: '48%',
+    flexGrow: 1,
   },
   lessonList: {
-    gap: Spacing.one,
+    gap: spacing.xs,
   },
   lessonRow: {
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.two,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 44,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radii.md,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  lessonIndex: {
+    width: 28,
+    height: 28,
+    borderRadius: radii.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  flex: {
+    flex: 1,
   },
   pressed: {
     opacity: 0.7,

@@ -1,16 +1,22 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import {
+  Badge,
+  Card,
+  EmptyState,
+  ErrorState,
+  Icon,
+  PageHeader,
+  Screen,
+  Spinner,
+  type BadgeVariant,
+} from '@/components/ui';
 import { useSession } from '@/features/auth/session-context';
 import { getExaminationDatabase } from '@/features/examination/database';
-import {
-  SignInLink,
-  StatusMessage,
-} from '@/features/learning/components/remote-state-view';
+import { SignInLink } from '@/features/learning/components/remote-state-view';
 import type { AttemptResult } from '@/features/examination/types';
 import { describeError } from '@/features/learning/api/client';
 import { requireExaminationApi } from '@/features/examination/runtime';
@@ -18,6 +24,8 @@ import {
   getAttempt,
   recordAttemptResult,
 } from '@/features/examination/repositories/attempt-repository';
+import { useTheme } from '@/hooks/use-theme';
+import { radii, spacing } from '@/theme';
 
 type ResultState =
   | { status: 'loading' }
@@ -33,38 +41,61 @@ const STATUS_TITLE: Record<AttemptResult['status'], string> = {
   invalid: 'Attempt not accepted',
 };
 
+const STATUS_VARIANT: Record<AttemptResult['status'], BadgeVariant> = {
+  submitted: 'success',
+  pending_grading: 'warning',
+  expired: 'destructive',
+  invalid: 'destructive',
+};
+
 const ResultView = ({ result }: { result: AttemptResult }) => {
+  const theme = useTheme();
   const honest = result.status !== 'submitted' && result.status !== 'pending_grading';
 
   return (
-    <ThemedView style={styles.stack}>
-      <ThemedText type="subtitle" style={honest ? styles.expiredTitle : undefined}>
-        {STATUS_TITLE[result.status]}
-      </ThemedText>
+    <View style={styles.stack}>
+      <PageHeader
+        title={STATUS_TITLE[result.status]}
+        icon={honest ? 'error' : 'checkCircle'}
+        description="The LMS is the source of truth for this result."
+        actions={<Badge variant={STATUS_VARIANT[result.status]}>{result.status.replace('_', ' ')}</Badge>}
+      />
 
       {result.score === null || result.maxScore === null ? null : (
-        <ThemedText type="small">
-          Score: {result.score} / {result.maxScore}
-        </ThemedText>
-      )}
-      {result.passed === null ? null : (
-        <ThemedText type="small">{result.passed ? 'Passed' : 'Not passed'}</ThemedText>
-      )}
-      {result.message === null ? null : (
-        <ThemedView type="backgroundElement" style={styles.card}>
-          <ThemedText type="small">{result.message}</ThemedText>
-        </ThemedView>
+        <Card style={styles.scoreCard}>
+          <ThemedText type="overline" themeColor="mutedForeground">
+            SCORE
+          </ThemedText>
+          <ThemedText
+            type="display"
+            style={{ color: honest ? theme.destructive : theme.primary }}>
+            {result.score} / {result.maxScore}
+          </ThemedText>
+          {result.passed === null ? null : (
+            <Badge variant={result.passed ? 'success' : 'destructive'}>
+              {result.passed ? 'Passed' : 'Not passed'}
+            </Badge>
+          )}
+        </Card>
       )}
 
-      <ThemedText type="small" themeColor="textSecondary">
-        {result.submittedAt === null
-          ? 'The server did not record a submission time.'
-          : `Server submission time: ${result.submittedAt}`}
-      </ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        Result received from the server at {result.serverTime}.
-      </ThemedText>
-    </ThemedView>
+      {result.message === null ? null : (
+        <Card style={styles.messageCard}>
+          <ThemedText type="label">{result.message}</ThemedText>
+        </Card>
+      )}
+
+      <View style={styles.timestamps}>
+        <ThemedText type="caption" themeColor="mutedForeground">
+          {result.submittedAt === null
+            ? 'The server did not record a submission time.'
+            : `Server submission time: ${result.submittedAt}`}
+        </ThemedText>
+        <ThemedText type="caption" themeColor="mutedForeground">
+          Result received from the server at {result.serverTime}.
+        </ThemedText>
+      </View>
+    </View>
   );
 };
 
@@ -72,6 +103,7 @@ const ResultScreen = () => {
   const { attemptId } = useLocalSearchParams<{ attemptId: string }>();
   const { session } = useSession();
   const [state, setState] = useState<ResultState>({ status: 'loading' });
+  const theme = useTheme();
 
   useEffect(() => {
     if (session === null) {
@@ -112,55 +144,52 @@ const ResultScreen = () => {
   }, [attemptId, session]);
 
   return (
-    <ThemedView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        {state.status === 'loading' ? (
-          <StatusMessage title="Loading the result…" />
-        ) : null}
-        {state.status === 'signed-out' ? (
-          <ThemedView style={styles.stack}>
-            <StatusMessage
-              title="You are signed out"
-              detail="Sign in to see this attempt result."
-            />
-            <SignInLink />
-          </ThemedView>
-        ) : null}
-        {state.status === 'missing' ? (
-          <StatusMessage
-            title="Result not found"
-            detail="This attempt is not stored for the signed-in account."
+    <Screen>
+      {state.status === 'loading' ? <Spinner label="Loading the result…" /> : null}
+      {state.status === 'signed-out' ? (
+        <Card style={styles.noticeCard}>
+          <EmptyState
+            icon={<Icon name="lock" size={30} tintColor={theme.mutedForeground} />}
+            title="You are signed out"
+            description="Sign in to see this attempt result."
           />
-        ) : null}
-        {state.status === 'error' ? (
-          <StatusMessage title="Could not load the result" detail={state.message} />
-        ) : null}
-        {state.status === 'ready' ? <ResultView result={state.result} /> : null}
-      </ScrollView>
-    </ThemedView>
+          <SignInLink />
+        </Card>
+      ) : null}
+      {state.status === 'missing' ? (
+        <EmptyState
+          icon={<Icon name="search" size={30} tintColor={theme.mutedForeground} />}
+          title="Result not found"
+          description="This attempt is not stored for the signed-in account."
+        />
+      ) : null}
+      {state.status === 'error' ? (
+        <ErrorState title="Could not load the result" message={state.message} />
+      ) : null}
+      {state.status === 'ready' ? <ResultView result={state.result} /> : null}
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    padding: Spacing.four,
-    gap: Spacing.three,
-    maxWidth: 720,
-    width: '100%',
-    alignSelf: 'center',
-  },
   stack: {
-    gap: Spacing.three,
+    gap: spacing.xxl,
   },
-  card: {
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
+  scoreCard: {
+    gap: spacing.xs,
+    padding: spacing.xl,
   },
-  expiredTitle: {
-    color: '#c0392b',
+  messageCard: {
+    padding: spacing.lg,
+  },
+  timestamps: {
+    gap: spacing.xxs,
+  },
+  noticeCard: {
+    alignItems: 'center',
+    paddingVertical: spacing.md,
+    gap: spacing.sm,
+    borderRadius: radii.lg,
   },
 });
 
