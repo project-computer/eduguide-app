@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { useAnalytics } from '@/features/analytics/provider';
 import { useSession } from '@/features/auth/session-context';
 import { describeError, isUnauthorizedError } from '@/features/learning/api/client';
 import type { RemoteResource, RemoteState } from '@/features/learning/hooks';
@@ -157,7 +158,15 @@ const rejectionMessage = (reason: AttemptRejection): string => {
   }
 };
 
+const failureReason = (error: unknown): 'offline' | 'unauthorized' | 'rejected' | 'unknown' => {
+  if (isExaminationRejectedError(error)) return 'rejected';
+  if (isOfflineError(error)) return 'offline';
+  if (isUnauthorizedError(error)) return 'unauthorized';
+  return 'unknown';
+};
+
 export const useAttemptRuntime = (examination: ExaminationDetail): AttemptRuntime => {
+  const { track, captureError } = useAnalytics();
   const { session, expireSession } = useSession();
   const accountId = session?.user.id;
   const token = session?.token;
@@ -263,6 +272,8 @@ export const useAttemptRuntime = (examination: ExaminationDetail): AttemptRuntim
         setDeviceNow(capturedAt);
         apply({ type: 'CONNECTION_RESTORED' });
       } catch (caught) {
+        track({ name: 'exam_save_failure', properties: { reason: failureReason(caught) } });
+        captureError(caught);
         const failed = await withDatabase((db) =>
           markAnswerFailed(db, accountId, operation.attemptId, operation.questionId, operation.operationId),
         );
@@ -285,7 +296,7 @@ export const useAttemptRuntime = (examination: ExaminationDetail): AttemptRuntim
         }
       }
     },
-    [token, accountId, withDatabase, putAnswer, apply, expireSession, markAttemptExpired],
+    [token, accountId, withDatabase, putAnswer, apply, expireSession, markAttemptExpired, track, captureError],
   );
 
   const enqueueSave = useCallback(
@@ -440,6 +451,10 @@ export const useAttemptRuntime = (examination: ExaminationDetail): AttemptRuntim
       setDeviceNow(capturedAt);
       apply({ type: 'START_ACCEPTED' });
     } catch (caught) {
+      track({
+        name: 'sync_failure',
+        properties: { operation: 'attempt_start', reason: failureReason(caught) },
+      });
       if (isExaminationRejectedError(caught)) {
         setError(describeError(caught));
         apply({ type: 'SERVER_EXPIRED' });
@@ -454,7 +469,7 @@ export const useAttemptRuntime = (examination: ExaminationDetail): AttemptRuntim
     } finally {
       setBusy(false);
     }
-  }, [token, accountId, examination, apply, withDatabase, expireSession]);
+  }, [token, accountId, examination, apply, withDatabase, expireSession, track]);
 
   const sendSubmission = useCallback(
     async (submissionId: string): Promise<void> => {
@@ -481,6 +496,8 @@ export const useAttemptRuntime = (examination: ExaminationDetail): AttemptRuntim
         setDeviceNow(capturedAt);
         apply({ type: 'SUBMIT_ACCEPTED', resultStatus: reconciled.status });
       } catch (caught) {
+        track({ name: 'exam_submit_failure', properties: { reason: failureReason(caught) } });
+        captureError(caught);
         if (isExaminationRejectedError(caught)) {
           setError(describeError(caught));
           apply({ type: 'SUBMIT_REJECTED', reason: 'expired' });
@@ -501,7 +518,7 @@ export const useAttemptRuntime = (examination: ExaminationDetail): AttemptRuntim
         setBusy(false);
       }
     },
-    [token, accountId, apply, withDatabase, expireSession, markAttemptExpired],
+    [token, accountId, apply, withDatabase, expireSession, markAttemptExpired, track, captureError],
   );
 
   const confirmSubmit = useCallback(async (): Promise<void> => {
@@ -614,6 +631,10 @@ export const useAttemptRuntime = (examination: ExaminationDetail): AttemptRuntim
 
     restore().catch((caught: unknown) => {
       if (cancelled) return;
+      track({
+        name: 'sync_failure',
+        properties: { operation: 'fetch', reason: 'unknown' },
+      });
       setError(describeError(caught));
       setRecovery('failed');
     });
@@ -621,7 +642,7 @@ export const useAttemptRuntime = (examination: ExaminationDetail): AttemptRuntim
     return () => {
       cancelled = true;
     };
-  }, [accountId, examination.id, withDatabase, apply, replayPending]);
+  }, [accountId, examination.id, withDatabase, apply, replayPending, track]);
 
   // One-second tick for the server-derived countdown.
   useEffect(() => {

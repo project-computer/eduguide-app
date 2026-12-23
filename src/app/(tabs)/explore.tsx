@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ExternalLink } from '@/components/external-link';
@@ -9,10 +9,12 @@ import { ThemedView } from '@/components/themed-view';
 import { Collapsible } from '@/components/ui/collapsible';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useAnalytics } from '@/features/analytics/provider';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function TabTwoScreen() {
   const safeAreaInsets = useSafeAreaInsets();
+  const analytics = useAnalytics();
   const insets = {
     ...safeAreaInsets,
     bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
@@ -59,6 +61,22 @@ export default function TabTwoScreen() {
         </ThemedView>
 
         <ThemedView style={styles.sectionsWrapper}>
+          <ThemedView type="backgroundElement" style={styles.privacyCard}>
+            <View style={styles.privacyCopy}>
+              <ThemedText type="smallBold">Usage analytics</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                Share anonymous usage and error events. Note contents, file names and tokens are
+                never sent.
+              </ThemedText>
+            </View>
+            <Switch
+              accessibilityLabel="Usage analytics"
+              disabled={!analytics.ready}
+              value={analytics.enabled}
+              onValueChange={analytics.setEnabled}
+            />
+          </ThemedView>
+
           <Collapsible title="File-based routing">
             <ThemedText type="small">
               This app has two screens: <ThemedText type="code">src/app/index.tsx</ThemedText> and{' '}
@@ -162,6 +180,17 @@ const styles = StyleSheet.create({
     gap: Spacing.five,
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.three,
+  },
+  privacyCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    padding: Spacing.three,
+    borderRadius: Spacing.three,
+  },
+  privacyCopy: {
+    flex: 1,
+    gap: Spacing.one,
   },
   collapsibleContent: {
     alignItems: 'center',

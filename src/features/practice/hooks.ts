@@ -9,8 +9,9 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
 
 import { openAppDatabase } from '@/database';
+import { useAnalytics } from '@/features/analytics/provider';
 import { useSession } from '@/features/auth/session-context';
-import { describeError, isUnauthorizedError } from '@/features/learning/api/client';
+import { describeError, isApiError, isUnauthorizedError } from '@/features/learning/api/client';
 import { useRemote, type RemoteResource } from '@/features/learning/hooks';
 
 import { requirePracticeAdapter } from './api/runtime';
@@ -41,6 +42,14 @@ import {
 const isEmptyList = (data: readonly unknown[]): boolean => data.length === 0;
 
 const hasNoQuestions = (data: PracticeSet): boolean => data.questions.length === 0;
+
+const failureReason = (error: unknown): 'offline' | 'unauthorized' | 'unknown' => {
+  if (isUnauthorizedError(error)) return 'unauthorized';
+  if (isApiError(error) && (error.code === 'network_error' || error.code === 'timeout')) {
+    return 'offline';
+  }
+  return 'unknown';
+};
 
 const toAttemptAnswer = (record: PracticeAnswerRecord): AttemptAnswer => ({
   questionId: record.questionId,
@@ -79,6 +88,7 @@ export type PracticeAttemptController = {
 export const usePracticeAttempt = (
   practiceSet: PracticeSet | null,
 ): PracticeAttemptController => {
+  const { track, captureError } = useAnalytics();
   const { session, expireSession } = useSession();
   const token = session?.token ?? null;
   const accountId = session?.user.id ?? null;
@@ -109,6 +119,11 @@ export const usePracticeAttempt = (
           value,
         });
       } catch (error) {
+        track({
+          name: 'sync_failure',
+          properties: { operation: 'local_store', reason: 'unknown' },
+        });
+        captureError(error);
         dispatch({
           type: 'answer-save-failed',
           questionId,
@@ -134,9 +149,18 @@ export const usePracticeAttempt = (
         dispatch({ type: 'answer-saved', questionId, value, savedAt: ack.savedAt });
       } catch (error) {
         if (isUnauthorizedError(error)) {
+          track({
+            name: 'sync_failure',
+            properties: { operation: 'answer_save', reason: 'unauthorized' },
+          });
           await expireSession();
           return;
         }
+        track({
+          name: 'sync_failure',
+          properties: { operation: 'answer_save', reason: failureReason(error) },
+        });
+        captureError(error);
         const message = describeError(error);
         await markAnswerFailed(db, accountId, {
           attemptId,
@@ -147,7 +171,7 @@ export const usePracticeAttempt = (
         dispatch({ type: 'answer-save-failed', questionId, value, message });
       }
     },
-    [token, accountId, expireSession],
+    [token, accountId, expireSession, track, captureError],
   );
 
   useEffect(() => {
@@ -207,9 +231,17 @@ export const usePracticeAttempt = (
       } catch (error) {
         if (cancelled) return;
         if (isUnauthorizedError(error)) {
+          track({
+            name: 'sync_failure',
+            properties: { operation: 'fetch', reason: 'unauthorized' },
+          });
           await expireSession();
           return;
         }
+        track({
+          name: 'sync_failure',
+          properties: { operation: 'fetch', reason: failureReason(error) },
+        });
         setLoadError(describeError(error));
         setLoading(false);
       }
@@ -227,6 +259,7 @@ export const usePracticeAttempt = (
     reloadKey,
     expireSession,
     sendAnswer,
+    track,
   ]);
 
   const reload = useCallback(() => setReloadKey((value) => value + 1), []);
@@ -287,15 +320,24 @@ export const usePracticeAttempt = (
         }
       } catch (error) {
         if (isUnauthorizedError(error)) {
+          track({
+            name: 'sync_failure',
+            properties: { operation: 'submit', reason: 'unauthorized' },
+          });
           await expireSession();
           return;
         }
+        track({
+          name: 'sync_failure',
+          properties: { operation: 'submit', reason: failureReason(error) },
+        });
+        captureError(error);
         dispatch({ type: 'submit-failed', message: describeError(error) });
       }
     };
 
     void complete();
-  }, [state, token, accountId, expireSession]);
+  }, [state, token, accountId, expireSession, track, captureError]);
 
   return { state, loading, loadError, reload, answer, retry, submit };
 };
