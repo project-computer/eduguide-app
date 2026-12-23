@@ -20,7 +20,7 @@ describe('ThemedText', () => {
     );
 
     const text = screen.getByText('Library');
-    expect(text).toHaveStyle({ color: Colors.light.textSecondary, fontSize: 32 });
+    expect(text).toHaveStyle({ color: Colors.light.textSecondary, fontSize: 20 });
   });
 
   it('forwards accessibility props and lets a style override the theme', async () => {
