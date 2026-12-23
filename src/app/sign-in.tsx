@@ -3,18 +3,17 @@ import { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
+  View,
 } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Button, Card, Icon, Input, Label, Screen } from '@/components/ui';
 import { useSession } from '@/features/auth/session-context';
 import { describeError } from '@/features/learning/api/client';
 import { useTheme } from '@/hooks/use-theme';
+import { radii, spacing } from '@/theme';
 
 const SignInScreen = () => {
   const { state, signIn } = useSession();
@@ -44,130 +43,158 @@ const SignInScreen = () => {
   };
 
   return (
-    <ThemedView style={styles.container}>
+    <Screen scroll={false} contentStyle={styles.screen}>
       <KeyboardAvoidingView
-        style={styles.container}
+        style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <ThemedText type="subtitle">Welcome back</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            Sign in with your EduGuide account to see your courses.
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          <View style={styles.hero}>
+            <View style={[styles.brandChip, { backgroundColor: theme.primary }]}>
+              <Icon name="school" size={30} tintColor={theme.primaryForeground} />
+            </View>
+            <ThemedText type="display" style={styles.center}>
+              Welcome back
+            </ThemedText>
+            <ThemedText type="body" themeColor="mutedForeground" style={styles.center}>
+              Sign in with your EduGuide account to see your courses.
+            </ThemedText>
+          </View>
+
+          <Card style={styles.card}>
+            {state.status === 'signed-out' && state.expired ? (
+              <View style={[styles.notice, { backgroundColor: theme.warningSoft }]}>
+                <Icon name="timer" size={18} tintColor={theme.warning} />
+                <ThemedText type="label" style={{ color: theme.warning }}>
+                  Your session expired. Sign in again.
+                </ThemedText>
+              </View>
+            ) : null}
+
+            {state.status === 'ready' ? (
+              <View style={styles.stack}>
+                <ThemedText type="body">
+                  You are already signed in as {state.session.user.name}.
+                </ThemedText>
+                <Button
+                  label="Go to courses"
+                  variant="secondary"
+                  fullWidth
+                  onPress={() => router.replace('/courses')}
+                />
+              </View>
+            ) : (
+              <View style={styles.form}>
+                <View>
+                  <Label nativeID="sign-in-email">Email</Label>
+                  <Input
+                    value={email}
+                    onChangeText={setEmail}
+                    placeholder="you@example.com"
+                    autoCapitalize="none"
+                    autoComplete="email"
+                    keyboardType="email-address"
+                    inputMode="email"
+                    accessibilityLabel="Email"
+                  />
+                </View>
+
+                <View>
+                  <Label nativeID="sign-in-password">Password</Label>
+                  <Input
+                    value={password}
+                    onChangeText={setPassword}
+                    placeholder="Your password"
+                    secureTextEntry
+                    autoCapitalize="none"
+                    autoComplete="current-password"
+                    accessibilityLabel="Password"
+                    onSubmitEditing={() => {
+                      void submit();
+                    }}
+                  />
+                </View>
+
+                {error === null ? null : (
+                  <View style={styles.errorRow}>
+                    <Icon name="error" size={16} tintColor={theme.destructive} />
+                    <ThemedText type="label" style={{ color: theme.destructive }}>
+                      {error}
+                    </ThemedText>
+                  </View>
+                )}
+
+                <Button
+                  label={submitting ? 'Signing in…' : 'Sign in'}
+                  loading={submitting}
+                  fullWidth
+                  size="lg"
+                  onPress={() => {
+                    void submit();
+                  }}
+                />
+              </View>
+            )}
+          </Card>
+
+          <ThemedText type="caption" themeColor="mutedForeground" style={styles.center}>
+            EduGuide · Learning that meets you where you are
           </ThemedText>
-
-          {state.status === 'signed-out' && state.expired ? (
-            <ThemedView type="backgroundElement" style={styles.notice}>
-              <ThemedText type="small">Your session expired. Sign in again.</ThemedText>
-            </ThemedView>
-          ) : null}
-
-          {state.status === 'ready' ? (
-            <ThemedView style={styles.stack}>
-              <ThemedText type="small">
-                You are already signed in as {state.session.user.name}.
-              </ThemedText>
-              <Pressable onPress={() => router.replace('/courses')}>
-                <ThemedText type="linkPrimary">Go to courses</ThemedText>
-              </Pressable>
-            </ThemedView>
-          ) : (
-            <ThemedView style={styles.form}>
-              <TextInput
-                value={email}
-                onChangeText={setEmail}
-                placeholder="Email"
-                placeholderTextColor={theme.textSecondary}
-                autoCapitalize="none"
-                autoComplete="email"
-                keyboardType="email-address"
-                inputMode="email"
-                style={[
-                  styles.input,
-                  { backgroundColor: theme.backgroundElement, color: theme.text },
-                ]}
-              />
-              <TextInput
-                value={password}
-                onChangeText={setPassword}
-                placeholder="Password"
-                placeholderTextColor={theme.textSecondary}
-                secureTextEntry
-                autoCapitalize="none"
-                autoComplete="current-password"
-                onSubmitEditing={() => {
-                  void submit();
-                }}
-                style={[
-                  styles.input,
-                  { backgroundColor: theme.backgroundElement, color: theme.text },
-                ]}
-              />
-
-              {error === null ? null : (
-                <ThemedText type="small" style={styles.error}>
-                  {error}
-                </ThemedText>
-              )}
-
-              <Pressable
-                disabled={submitting}
-                onPress={() => {
-                  void submit();
-                }}
-                style={({ pressed }) => [
-                  styles.submit,
-                  { backgroundColor: theme.backgroundSelected },
-                  (pressed || submitting) && styles.submitPressed,
-                ]}>
-                <ThemedText type="smallBold">
-                  {submitting ? 'Signing in…' : 'Sign in'}
-                </ThemedText>
-              </Pressable>
-            </ThemedView>
-          )}
         </ScrollView>
       </KeyboardAvoidingView>
-    </ThemedView>
+    </Screen>
   );
-}
+};
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
   },
-  content: {
-    padding: Spacing.four,
-    gap: Spacing.three,
-    maxWidth: 520,
-    width: '100%',
-    alignSelf: 'center',
+  flex: {
+    flex: 1,
   },
-  form: {
-    gap: Spacing.two,
+  scroll: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    gap: spacing.xxl,
+    paddingVertical: spacing.xxl,
+  },
+  hero: {
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  brandChip: {
+    width: 64,
+    height: 64,
+    borderRadius: radii.xxl,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.xs,
+  },
+  center: {
+    textAlign: 'center',
+  },
+  card: {
+    gap: spacing.lg,
+    padding: spacing.xl,
   },
   stack: {
-    gap: Spacing.two,
-    alignItems: 'flex-start',
+    gap: spacing.md,
+  },
+  form: {
+    gap: spacing.lg,
   },
   notice: {
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
-  },
-  input: {
-    borderRadius: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.three,
-    fontSize: 16,
-  },
-  error: {
-    color: '#d33',
-  },
-  submit: {
+    flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: Spacing.two,
-    paddingVertical: Spacing.three,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radii.md,
   },
-  submitPressed: {
-    opacity: 0.6,
+  errorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
   },
 });
 

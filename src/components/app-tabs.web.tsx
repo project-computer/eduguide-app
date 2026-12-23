@@ -8,15 +8,16 @@ import {
 } from 'expo-router/ui';
 import { SymbolView } from 'expo-symbols';
 import type { ComponentProps } from 'react';
-import { Pressable, useColorScheme, View, StyleSheet } from 'react-native';
+import { Pressable, View, StyleSheet } from 'react-native';
 
-import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 import { ExternalLink } from './external-link';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
-export default function AppTabs() {
+const AppTabs = () => {
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
@@ -26,23 +27,28 @@ export default function AppTabs() {
             <TabButton>Home</TabButton>
           </TabTrigger>
           <TabTrigger name="explore" href="/explore" asChild>
-            <TabButton>Explore</TabButton>
+            <TabButton>Library</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
     </Tabs>
   );
-}
+};
+
+export default AppTabs;
 
 type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & Pick<ComponentProps<typeof Pressable>, 'ref'>;
 
-export function TabButton({ children, isFocused, ...props }: TabButtonProps) {
+export const TabButton = ({ children, isFocused, ...props }: TabButtonProps) => {
+  const theme = useTheme();
   return (
     <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
       <ThemedView
-        type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
+        type={isFocused ? 'selected' : 'backgroundElement'}
         style={styles.tabButtonView}>
-        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
+        <ThemedText
+          type="label"
+          style={{ color: isFocused ? theme.selectedForeground : theme.mutedForeground }}>
           {children}
         </ThemedText>
       </ThemedView>
@@ -50,25 +56,26 @@ export function TabButton({ children, isFocused, ...props }: TabButtonProps) {
   );
 }
 
-export function CustomTabList(props: TabListProps) {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+export const CustomTabList = (props: TabListProps) => {
+  const theme = useTheme();
 
   return (
     <View {...props} style={styles.tabListContainer}>
-      <ThemedView type="backgroundElement" style={styles.innerContainer}>
-        <ThemedText type="smallBold" style={styles.brandText}>
-          Expo Starter
+      <ThemedView type="backgroundElement" style={[styles.innerContainer, { borderColor: theme.border }]}>
+        <ThemedText type="labelStrong" style={styles.brandText}>
+          EduGuide
         </ThemedText>
 
         {props.children}
 
         <ExternalLink href="https://docs.expo.dev" asChild>
           <Pressable style={styles.externalPressable}>
-            <ThemedText type="link">Docs</ThemedText>
+            <ThemedText type="label" themeColor="mutedForeground">
+              Docs
+            </ThemedText>
             <SymbolView
-              tintColor={colors.text}
-              name={{ ios: 'arrow.up.right.square', web: 'link' }}
+              tintColor={theme.mutedForeground}
+              name={{ ios: 'arrow.up.right.square', web: 'open_in_new' }}
               size={12}
             />
           </Pressable>
@@ -76,7 +83,7 @@ export function CustomTabList(props: TabListProps) {
       </ThemedView>
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   tabListContainer: {
@@ -91,6 +98,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.five,
     borderRadius: Spacing.five,
+    borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     alignItems: 'center',
     flexGrow: 1,

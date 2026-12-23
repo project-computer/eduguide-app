@@ -6,8 +6,9 @@
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Badge, Card, Icon } from '@/components/ui';
+import { useTheme } from '@/hooks/use-theme';
+import { radii, spacing } from '@/theme';
 
 import type { AnswerSaveState } from '../types';
 import type { RemainingDescription } from '../timer';
@@ -18,16 +19,14 @@ const SAVE_STATE_LABEL: Record<AnswerSaveState, string> = {
   failed: 'Not saved',
 };
 
-const SAVE_STATE_COLOR: Record<AnswerSaveState, string> = {
-  pending: '#b07d00',
-  saved: '#1f8a4c',
-  failed: '#c0392b',
+const SAVE_STATE_VARIANT: Record<AnswerSaveState, 'warning' | 'success' | 'destructive'> = {
+  pending: 'warning',
+  saved: 'success',
+  failed: 'destructive',
 };
 
 export const SaveStateBadge = ({ state }: { state: AnswerSaveState }) => (
-  <ThemedText type="small" style={{ color: SAVE_STATE_COLOR[state] }}>
-    {SAVE_STATE_LABEL[state]}
-  </ThemedText>
+  <Badge variant={SAVE_STATE_VARIANT[state]}>{SAVE_STATE_LABEL[state]}</Badge>
 );
 
 type AttemptTimerProps = {
@@ -36,65 +35,67 @@ type AttemptTimerProps = {
 };
 
 export const AttemptTimer = ({ remaining, connectionLost }: AttemptTimerProps) => {
+  const theme = useTheme();
   const expired = remaining?.expired ?? false;
   const fraction = remaining?.fraction ?? 0;
 
   return (
-    <ThemedView type="backgroundElement" style={styles.timerCard}>
+    <Card style={styles.timerCard}>
       <View style={styles.timerRow}>
-        <ThemedText type="subtitle" style={expired ? styles.expiredText : undefined}>
+        <ThemedText type="title" style={expired ? { color: theme.destructive } : undefined}>
           {remaining === null ? '--:--' : remaining.label}
         </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="mutedForeground">
           time left (server)
         </ThemedText>
       </View>
-      <View style={styles.track}>
+      <View style={[styles.track, { backgroundColor: theme.chartTrack }]}>
         <View
           style={[
             styles.fill,
-            { width: `${Math.round(fraction * 100)}%` },
-            expired ? styles.expiredFill : undefined,
+            {
+              width: `${Math.round(fraction * 100)}%`,
+              backgroundColor: expired ? theme.destructive : theme.primary,
+            },
           ]}
         />
       </View>
       {connectionLost ? (
-        <ThemedText type="small" style={styles.warning}>
-          Connection interrupted. The timer keeps running on the server.
-        </ThemedText>
+        <View style={[styles.warning, { backgroundColor: theme.warningSoft }]}>
+          <Icon name="error" size={16} tintColor={theme.warning} />
+          <ThemedText type="caption" style={{ color: theme.warning }}>
+            Connection interrupted. The timer keeps running on the server.
+          </ThemedText>
+        </View>
       ) : null}
-    </ThemedView>
+    </Card>
   );
 };
 
 const styles = StyleSheet.create({
   timerCard: {
-    gap: Spacing.two,
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
+    gap: spacing.sm,
+    padding: spacing.lg,
   },
   timerRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    gap: Spacing.two,
+    gap: spacing.sm,
   },
   track: {
     height: 6,
-    borderRadius: 3,
-    backgroundColor: 'rgba(128, 128, 128, 0.25)',
+    borderRadius: radii.sm,
     overflow: 'hidden',
   },
   fill: {
     height: '100%',
-    backgroundColor: '#3c87f7',
-  },
-  expiredFill: {
-    backgroundColor: '#c0392b',
-  },
-  expiredText: {
-    color: '#c0392b',
   },
   warning: {
-    color: '#b07d00',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radii.md,
   },
 });

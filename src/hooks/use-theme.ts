@@ -1,14 +1,12 @@
 /**
- * Learn more about light and dark modes:
- * https://docs.expo.dev/guides/color-schemes/
+ * Returns the EduGuide color tokens for the current light/dark scheme.
+ * Token definitions live in src/theme/tokens.ts.
  */
 
-import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { darkColors, lightColors, type ThemeColors } from '@/theme/tokens';
 
-export function useTheme() {
+export const useTheme = (): ThemeColors => {
   const scheme = useColorScheme();
-  const theme = scheme === 'dark' ? 'dark' : 'light';
-
-  return Colors[theme];
-}
+  return scheme === 'dark' ? darkColors : lightColors;
+};

@@ -5,48 +5,51 @@
 
 import { Link } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Button, EmptyState, ErrorState, Icon, Spinner } from '@/components/ui';
+import { useTheme } from '@/hooks/use-theme';
+import { radii, spacing } from '@/theme';
 
 import type { RemoteState } from '../hooks';
 
-export const StatusMessage = ({ title, detail }: { title: string; detail?: string }) => (
-  <ThemedView type="backgroundElement" style={styles.card}>
-    <ThemedText type="smallBold">{title}</ThemedText>
-    {detail === undefined ? null : (
-      <ThemedText type="small" themeColor="textSecondary">
-        {detail}
-      </ThemedText>
-    )}
-  </ThemedView>
-);
+export const StatusMessage = ({ title, detail }: { title: string; detail?: string }) => {
+  const theme = useTheme();
+  return (
+    <View
+      style={[styles.notice, { backgroundColor: theme.muted, borderColor: theme.border }]}>
+      <ThemedText type="labelStrong">{title}</ThemedText>
+      {detail === undefined ? null : (
+        <ThemedText type="label" themeColor="mutedForeground">
+          {detail}
+        </ThemedText>
+      )}
+    </View>
+  );
+};
 
-export const LoadingMessage = ({ label }: { label: string }) => (
-  <ThemedView style={styles.loadingRow}>
-    <ActivityIndicator />
-    <ThemedText type="small" themeColor="textSecondary">
-      {label}
-    </ThemedText>
-  </ThemedView>
-);
+export const LoadingMessage = ({ label }: { label: string }) => <Spinner label={label} />;
 
 export const SignInLink = ({ label = 'Sign in' }: { label?: string }) => (
   <Link href="/sign-in" asChild>
-    <Pressable style={({ pressed }) => (pressed ? styles.pressed : undefined)}>
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={label}
+      style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
       <ThemedText type="linkPrimary">{label}</ThemedText>
     </Pressable>
   </Link>
 );
 
 export const RetryButton = ({ onRetry }: { onRetry: () => void }) => (
-  <Pressable
+  <Button
+    label="Try again"
+    variant="outline"
+    size="sm"
     onPress={onRetry}
-    style={({ pressed }) => (pressed ? styles.pressed : undefined)}>
-    <ThemedText type="linkPrimary">Try again</ThemedText>
-  </Pressable>
+    style={styles.selfStart}
+  />
 );
 
 type RemoteStateViewProps<T> = {
@@ -62,55 +65,61 @@ export const RemoteStateView = <T,>({
   onRetry,
   children,
 }: RemoteStateViewProps<T>) => {
+  const theme = useTheme();
+
   switch (state.status) {
     case 'loading':
       return <LoadingMessage label="Loading from the LMS…" />;
     case 'signed-out':
       return (
-        <ThemedView style={styles.stack}>
-          <StatusMessage title="You are signed out" detail="Sign in to see your learning." />
+        <View style={styles.centered}>
+          <EmptyState
+            icon={<Icon name="lock" size={30} tintColor={theme.mutedForeground} />}
+            title="You are signed out"
+            description="Sign in to see your learning."
+          />
           <SignInLink />
-        </ThemedView>
+        </View>
       );
     case 'expired':
       return (
-        <ThemedView style={styles.stack}>
-          <StatusMessage
+        <View style={styles.centered}>
+          <EmptyState
+            icon={<Icon name="timer" size={30} tintColor={theme.mutedForeground} />}
             title="Your session expired"
-            detail="Sign in again to continue where you left off."
+            description="Sign in again to continue where you left off."
           />
           <SignInLink label="Sign in again" />
-        </ThemedView>
+        </View>
       );
     case 'empty':
-      return <StatusMessage title={emptyMessage} />;
+      return <EmptyState title={emptyMessage} />;
     case 'error':
-      return (
-        <ThemedView style={styles.stack}>
-          <StatusMessage title="Something went wrong" detail={state.message} />
-          {onRetry === undefined ? null : <RetryButton onRetry={onRetry} />}
-        </ThemedView>
-      );
+      return <ErrorState message={state.message} onRetry={onRetry} />;
     case 'ready':
       return <>{children(state.data)}</>;
   }
 };
 
 const styles = StyleSheet.create({
-  card: {
-    gap: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.three,
-    borderRadius: Spacing.three,
+  notice: {
+    gap: spacing.xs,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    borderRadius: radii.lg,
+    borderWidth: StyleSheet.hairlineWidth,
   },
-  stack: {
-    gap: Spacing.two,
-    alignItems: 'flex-start',
-  },
-  loadingRow: {
-    flexDirection: 'row',
+  centered: {
     alignItems: 'center',
-    gap: Spacing.two,
+    gap: spacing.sm,
+  },
+  link: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
+  },
+  selfStart: {
+    alignSelf: 'flex-start',
   },
   pressed: {
     opacity: 0.7,

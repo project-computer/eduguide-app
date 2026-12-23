@@ -3,8 +3,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import {
+  Badge,
+  Button,
+  Card,
+  Icon,
+  PageHeader,
+  Screen,
+} from '@/components/ui';
 import { isAnswerEmpty, toggleChoice } from '@/features/examination/answers';
 import {
   AttemptTimer,
@@ -19,28 +25,38 @@ import type {
   ExaminationDetail,
   ExaminationQuestion,
 } from '@/features/examination/types';
-import {
-  RemoteStateView,
-  StatusMessage,
-} from '@/features/learning/components/remote-state-view';
+import { RemoteStateView, StatusMessage } from '@/features/learning/components/remote-state-view';
 import { useTheme } from '@/hooks/use-theme';
+import { radii, spacing } from '@/theme';
 
-const ErrorNotice = ({ message }: { message: string }) => (
-  <ThemedView type="backgroundElement" style={styles.card}>
-    <ThemedText type="smallBold" style={styles.errorText}>
-      Something went wrong
-    </ThemedText>
-    <ThemedText type="small" style={styles.errorText}>
-      {message}
-    </ThemedText>
-  </ThemedView>
-);
+const ErrorNotice = ({ message }: { message: string }) => {
+  const theme = useTheme();
+  return (
+    <View style={[styles.notice, { backgroundColor: theme.accentRedSoft }]}>
+      <Icon name="error" size={18} tintColor={theme.destructive} />
+      <View style={styles.noticeCopy}>
+        <ThemedText type="labelStrong" style={{ color: theme.destructive }}>
+          Something went wrong
+        </ThemedText>
+        <ThemedText type="caption" style={{ color: theme.destructive }}>
+          {message}
+        </ThemedText>
+      </View>
+    </View>
+  );
+};
 
-const Notice = ({ message }: { message: string }) => (
-  <ThemedView type="backgroundElement" style={styles.card}>
-    <ThemedText type="small">{message}</ThemedText>
-  </ThemedView>
-);
+const Notice = ({ message }: { message: string }) => {
+  const theme = useTheme();
+  return (
+    <View style={[styles.notice, { backgroundColor: theme.muted }]}>
+      <Icon name="checkCircle" size={18} tintColor={theme.mutedForeground} />
+      <ThemedText type="caption" themeColor="mutedForeground" style={styles.flex}>
+        {message}
+      </ThemedText>
+    </View>
+  );
+};
 
 type QuestionCardProps = {
   question: ExaminationQuestion;
@@ -62,61 +78,89 @@ const QuestionCard = ({ question, index, total, runtime, disabled }: QuestionCar
   const multiple = question.type === 'multiple_choice';
 
   return (
-    <ThemedView type="backgroundElement" style={styles.card}>
-      <ThemedText type="small" themeColor="textSecondary">
-        Question {index + 1} of {total}
-      </ThemedText>
-      <ThemedText type="smallBold">{question.prompt}</ThemedText>
+    <Card style={styles.questionCard}>
+      <View style={styles.questionHeader}>
+        <Badge variant="secondary">
+          Question {index + 1} of {total}
+        </Badge>
+        <ThemedText type="labelStrong" style={styles.flex}>
+          {question.prompt}
+        </ThemedText>
+      </View>
 
       {question.type === 'short_answer' ? (
-        <View style={styles.stack}>
+        <View style={styles.stackSm}>
           <TextInput
             value={draft}
             onChangeText={setDraft}
             editable={!disabled}
             multiline
             placeholder="Type your answer"
-            placeholderTextColor={theme.textSecondary}
+            placeholderTextColor={theme.mutedForeground}
+            accessibilityLabel="Your answer"
             style={[
               styles.answerInput,
-              { backgroundColor: theme.backgroundSelected, color: theme.text },
+              {
+                backgroundColor: theme.background,
+                borderColor: theme.input,
+                color: theme.foreground,
+              },
             ]}
           />
-          <Pressable
+          <Button
+            label="Save answer"
+            variant="outline"
+            size="sm"
             disabled={disabled || draft.trim().length === 0}
             onPress={() => {
               void runtime.answer(question.id, { kind: 'text', text: draft });
-            }}>
-            <ThemedText type="linkPrimary">Save answer</ThemedText>
-          </Pressable>
+            }}
+            style={styles.selfStart}
+          />
         </View>
       ) : (
-        <View style={styles.stack}>
+        <View style={styles.stackSm}>
           {question.choices.map((choice) => {
             const selected = selectedChoiceIds.includes(choice.id);
             return (
               <Pressable
                 key={choice.id}
                 disabled={disabled}
+                accessibilityRole={multiple ? 'checkbox' : 'radio'}
+                accessibilityState={{ checked: selected, disabled }}
+                accessibilityLabel={choice.label}
                 onPress={() => {
                   void runtime.answer(
                     question.id,
                     toggleChoice(stored?.answer ?? null, choice.id, multiple),
                   );
                 }}>
-                <ThemedView
-                  type={selected ? 'backgroundSelected' : 'background'}
-                  style={styles.choiceRow}>
-                  <ThemedText type="small">
-                    {selected ? '✓ ' : ''}
+                <View
+                  style={[
+                    styles.choiceRow,
+                    {
+                      backgroundColor: selected ? theme.selected : theme.background,
+                      borderColor: selected ? theme.primary : theme.border,
+                    },
+                  ]}>
+                  <View
+                    style={[
+                      styles.choiceIndicator,
+                      { borderColor: selected ? theme.primary : theme.ring },
+                    ]}>
+                    {selected ? (
+                      <View style={[styles.choiceDot, { backgroundColor: theme.primary }]} />
+                    ) : null}
+                  </View>
+                  <ThemedText type="label" style={styles.flex}>
                     {choice.label}
                   </ThemedText>
-                </ThemedView>
+                </View>
               </Pressable>
             );
           })}
           {multiple ? (
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="caption" themeColor="mutedForeground">
               Select every answer that applies.
             </ThemedText>
           ) : null}
@@ -125,19 +169,22 @@ const QuestionCard = ({ question, index, total, runtime, disabled }: QuestionCar
 
       <View style={styles.saveRow}>
         {stored === undefined ? (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="mutedForeground">
             Not answered yet
           </ThemedText>
         ) : (
           <SaveStateBadge state={stored.saveState} />
         )}
         {stored?.saveState === 'failed' ? (
-          <Pressable onPress={() => void runtime.retryAnswer(question.id)}>
-            <ThemedText type="linkPrimary">Retry</ThemedText>
-          </Pressable>
+          <Button
+            label="Retry"
+            variant="ghost"
+            size="sm"
+            onPress={() => void runtime.retryAnswer(question.id)}
+          />
         ) : null}
       </View>
-    </ThemedView>
+    </Card>
   );
 };
 
@@ -151,26 +198,56 @@ const QuestionNavigation = ({
   answers: AttemptRuntime['answers'];
   activeIndex: number;
   onSelect: (index: number) => void;
-}) => (
-  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.navList}>
-    {questions.map((question, index) => {
-      const answered = !isAnswerEmpty(answers[question.id]?.answer ?? null);
-      const active = index === activeIndex;
-      return (
-        <Pressable key={question.id} onPress={() => onSelect(index)}>
-          <ThemedView
-            type={active ? 'backgroundSelected' : 'backgroundElement'}
-            style={styles.navChip}>
-            <ThemedText type="smallBold">{index + 1}</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {answered ? '●' : '○'}
-            </ThemedText>
-          </ThemedView>
-        </Pressable>
-      );
-    })}
-  </ScrollView>
-);
+}) => {
+  const theme = useTheme();
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.navList}>
+      {questions.map((question, index) => {
+        const answered = !isAnswerEmpty(answers[question.id]?.answer ?? null);
+        const active = index === activeIndex;
+        return (
+          <Pressable
+            key={question.id}
+            accessibilityRole="button"
+            accessibilityLabel={`Question ${index + 1}${answered ? ', answered' : ''}`}
+            accessibilityState={{ selected: active }}
+            onPress={() => onSelect(index)}>
+            <View
+              style={[
+                styles.navChip,
+                {
+                  backgroundColor: active ? theme.primary : theme.muted,
+                  borderColor: active ? theme.primary : theme.border,
+                },
+              ]}>
+              <ThemedText
+                type="caption"
+                style={{ color: active ? theme.primaryForeground : theme.foreground }}>
+                {index + 1}
+              </ThemedText>
+              <View
+                style={[
+                  styles.navDot,
+                  {
+                    backgroundColor: answered
+                      ? active
+                        ? theme.primaryForeground
+                        : theme.success
+                      : 'transparent',
+                    borderColor: active ? theme.primaryForeground : theme.mutedForeground,
+                  },
+                ]}
+              />
+            </View>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+};
 
 const InstructionsView = ({
   examination,
@@ -178,56 +255,61 @@ const InstructionsView = ({
 }: {
   examination: ExaminationDetail;
   runtime: AttemptRuntime;
-}) => (
-  <ThemedView style={styles.stack}>
-    <ThemedText type="subtitle">{examination.title}</ThemedText>
-    {examination.description === null ? null : (
-      <ThemedText type="small" themeColor="textSecondary">
-        {examination.description}
-      </ThemedText>
-    )}
-    {examination.instructions === null ? null : (
-      <ThemedText type="small">{examination.instructions}</ThemedText>
-    )}
-    <ThemedText type="small" themeColor="textSecondary">
-      {examination.questionCount} question{examination.questionCount === 1 ? '' : 's'}
-      {examination.durationMinutes === null ? '' : ` · ${examination.durationMinutes} min`}
-      {' · timer controlled by the server'}
-    </ThemedText>
+}) => {
+  const theme = useTheme();
 
-    <ThemedView type="backgroundElement" style={styles.card}>
-      <ThemedText type="smallBold">Offline answering</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        {examination.configuration.offlineAnswering === 'allowed'
-          ? 'This examination allows answers while offline. They are queued on this device and sent when you reconnect.'
-          : 'This examination does not allow answers while offline. Stay connected while answering.'}
-      </ThemedText>
-    </ThemedView>
-
-    {runtime.error === null ? null : <ErrorNotice message={runtime.error} />}
-    {runtime.notice === null ? null : <Notice message={runtime.notice} />}
-
-    {examination.availability !== 'available' ? (
-      <StatusMessage
-        title="This examination is not open"
-        detail="The LMS reports it as unavailable. Come back when it opens."
+  return (
+    <View style={styles.stack}>
+      <PageHeader
+        title={examination.title}
+        description={
+          examination.description ??
+          `${examination.questionCount} question${examination.questionCount === 1 ? '' : 's'}${
+            examination.durationMinutes === null ? '' : ` · ${examination.durationMinutes} min`
+          } · timer controlled by the server`
+        }
+        icon="assignment"
       />
-    ) : (
-      <Pressable
-        disabled={runtime.busy}
-        onPress={() => void runtime.start()}
-        style={({ pressed }) => [
-          styles.primaryButton,
-          pressed && styles.pressed,
-          runtime.busy && styles.pressed,
-        ]}>
-        <ThemedText type="smallBold">
-          {runtime.busy ? 'Starting…' : 'Start attempt'}
+
+      {examination.instructions === null ? null : (
+        <Card style={styles.sectionCard}>
+          <ThemedText type="subheading">Instructions</ThemedText>
+          <ThemedText type="label">{examination.instructions}</ThemedText>
+        </Card>
+      )}
+
+      <Card style={styles.sectionCard}>
+        <View style={styles.sectionTitleRow}>
+          <Icon name="timer" size={18} tintColor={theme.foreground} />
+          <ThemedText type="subheading">Offline answering</ThemedText>
+        </View>
+        <ThemedText type="label" themeColor="mutedForeground">
+          {examination.configuration.offlineAnswering === 'allowed'
+            ? 'This examination allows answers while offline. They are queued on this device and sent when you reconnect.'
+            : 'This examination does not allow answers while offline. Stay connected while answering.'}
         </ThemedText>
-      </Pressable>
-    )}
-  </ThemedView>
-);
+      </Card>
+
+      {runtime.error === null ? null : <ErrorNotice message={runtime.error} />}
+      {runtime.notice === null ? null : <Notice message={runtime.notice} />}
+
+      {examination.availability !== 'available' ? (
+        <StatusMessage
+          title="This examination is not open"
+          detail="The LMS reports it as unavailable. Come back when it opens."
+        />
+      ) : (
+        <Button
+          label={runtime.busy ? 'Starting…' : 'Start attempt'}
+          loading={runtime.busy}
+          size="lg"
+          fullWidth
+          onPress={() => void runtime.start()}
+        />
+      )}
+    </View>
+  );
+};
 
 const AttemptView = ({
   questions,
@@ -243,7 +325,7 @@ const AttemptView = ({
   const answerDisabled = offline && runtime.offlineAnswering === 'forbidden';
 
   return (
-    <ThemedView style={styles.stack}>
+    <View style={styles.stack}>
       <AttemptTimer remaining={runtime.remaining} connectionLost={offline} />
 
       {answerDisabled ? (
@@ -277,24 +359,27 @@ const AttemptView = ({
       )}
 
       <View style={styles.navRow}>
-        <Pressable
+        <Button
+          label="Previous"
+          variant="secondary"
           disabled={safeIndex === 0}
-          onPress={() => setActiveIndex(Math.max(0, safeIndex - 1))}>
-          <ThemedText type="link">Previous</ThemedText>
-        </Pressable>
-        <Pressable
+          onPress={() => setActiveIndex(Math.max(0, safeIndex - 1))}
+        />
+        <Button
+          label="Next"
+          variant="secondary"
           disabled={safeIndex >= questions.length - 1}
-          onPress={() => setActiveIndex(Math.min(questions.length - 1, safeIndex + 1))}>
-          <ThemedText type="link">Next</ThemedText>
-        </Pressable>
+          onPress={() => setActiveIndex(Math.min(questions.length - 1, safeIndex + 1))}
+        />
       </View>
 
-      <Pressable
+      <Button
+        label="Review and submit"
+        size="lg"
+        fullWidth
         onPress={runtime.requestSubmit}
-        style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
-        <ThemedText type="smallBold">Review and submit</ThemedText>
-      </Pressable>
-    </ThemedView>
+      />
+    </View>
   );
 };
 
@@ -310,55 +395,53 @@ const SubmitConfirmationView = ({
   ).length;
 
   return (
-    <ThemedView style={styles.stack}>
-      <ThemedText type="subtitle">Submit this attempt?</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        {unanswered === 0
-          ? 'Every question has an answer.'
-          : `${unanswered} question${unanswered === 1 ? '' : 's'} still unanswered.`}{' '}
-        The server decides the final result, and answers cannot be changed after a successful
-        submission.
-      </ThemedText>
-      {runtime.remaining === null ? null : (
-        <ThemedText type="small">Time left (server): {runtime.remaining.label}</ThemedText>
-      )}
+    <View style={styles.stack}>
+      <PageHeader title="Submit this attempt?" icon="checkCircle" />
+      <Card style={styles.sectionCard}>
+        <ThemedText type="label" themeColor="mutedForeground">
+          {unanswered === 0
+            ? 'Every question has an answer. '
+            : `${unanswered} question${unanswered === 1 ? '' : 's'} still unanswered. `}
+          The server decides the final result, and answers cannot be changed after a successful
+          submission.
+        </ThemedText>
+        {runtime.remaining === null ? null : (
+          <ThemedText type="labelStrong">Time left (server): {runtime.remaining.label}</ThemedText>
+        )}
+      </Card>
       {runtime.error === null ? null : <ErrorNotice message={runtime.error} />}
       {runtime.notice === null ? null : <Notice message={runtime.notice} />}
       <View style={styles.navRow}>
-        <Pressable onPress={runtime.cancelSubmit}>
-          <ThemedText type="link">Keep answering</ThemedText>
-        </Pressable>
-        <Pressable disabled={runtime.busy} onPress={() => void runtime.confirmSubmit()}>
-          <ThemedText type="linkPrimary">
-            {runtime.busy ? 'Submitting…' : 'Submit now'}
-          </ThemedText>
-        </Pressable>
+        <Button label="Keep answering" variant="secondary" onPress={runtime.cancelSubmit} />
+        <Button
+          label={runtime.busy ? 'Submitting…' : 'Submit now'}
+          loading={runtime.busy}
+          onPress={() => void runtime.confirmSubmit()}
+        />
       </View>
-    </ThemedView>
+    </View>
   );
 };
 
 const SubmissionPendingView = ({ runtime }: { runtime: AttemptRuntime }) => (
-  <ThemedView style={styles.stack}>
+  <View style={styles.stack}>
     <StatusMessage
       title="Submission pending"
       detail="The LMS has not confirmed the submission yet. Retrying is safe: the same submission id is reused, so it cannot be submitted twice."
     />
     {runtime.error === null ? null : <ErrorNotice message={runtime.error} />}
     {runtime.notice === null ? null : <Notice message={runtime.notice} />}
-    <Pressable
-      disabled={runtime.busy}
+    <Button
+      label={runtime.busy ? 'Checking with the LMS…' : 'Retry submission'}
+      loading={runtime.busy}
+      fullWidth
       onPress={() => void runtime.retrySubmit()}
-      style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
-      <ThemedText type="smallBold">
-        {runtime.busy ? 'Checking with the LMS…' : 'Retry submission'}
-      </ThemedText>
-    </Pressable>
-  </ThemedView>
+    />
+  </View>
 );
 
 const ExpiredView = ({ runtime }: { runtime: AttemptRuntime }) => (
-  <ThemedView style={styles.stack}>
+  <View style={styles.stack}>
     <StatusMessage
       title="This attempt has expired"
       detail={
@@ -375,7 +458,7 @@ const ExpiredView = ({ runtime }: { runtime: AttemptRuntime }) => (
         <ThemedText type="linkPrimary">See the server result</ThemedText>
       </Link>
     )}
-  </ThemedView>
+  </View>
 );
 
 const AttemptBody = ({ examination }: { examination: ExaminationDetail }) => {
@@ -396,7 +479,12 @@ const AttemptBody = ({ examination }: { examination: ExaminationDetail }) => {
   }, [runtime.machine.name, runtime.attempt]);
 
   if (runtime.recovery === 'recovering' || runtime.machine.name === 'RECOVERING') {
-    return <StatusMessage title="Restoring your attempt…" detail="Loading the answers saved on this device." />;
+    return (
+      <StatusMessage
+        title="Restoring your attempt…"
+        detail="Loading the answers saved on this device."
+      />
+    );
   }
 
   switch (runtime.machine.name) {
@@ -423,47 +511,59 @@ const ExaminationScreen = () => {
   const examination = useExamination(examinationId);
 
   return (
-    <ThemedView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <RemoteStateView
-          state={examination.state}
-          onRetry={examination.reload}
-          emptyMessage="This examination is not available.">
-          {(detail) => <AttemptBody examination={detail} />}
-        </RemoteStateView>
-      </ScrollView>
-    </ThemedView>
+    <Screen>
+      <RemoteStateView
+        state={examination.state}
+        onRetry={examination.reload}
+        emptyMessage="This examination is not available.">
+        {(detail) => <AttemptBody examination={detail} />}
+      </RemoteStateView>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    padding: Spacing.four,
-    gap: Spacing.three,
-    maxWidth: 720,
-    width: '100%',
-    alignSelf: 'center',
-  },
   stack: {
-    gap: Spacing.three,
+    gap: spacing.xxl,
   },
-  card: {
-    gap: Spacing.two,
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
+  stackSm: {
+    gap: spacing.sm,
+  },
+  questionCard: {
+    gap: spacing.md,
+    padding: spacing.lg,
+  },
+  questionHeader: {
+    gap: spacing.xs,
   },
   choiceRow: {
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.two,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radii.md,
+    borderWidth: 1,
+  },
+  choiceIndicator: {
+    width: 18,
+    height: 18,
+    borderRadius: radii.full,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  choiceDot: {
+    width: 8,
+    height: 8,
+    borderRadius: radii.full,
   },
   answerInput: {
-    borderRadius: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.three,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
     minHeight: 88,
     fontSize: 16,
     textAlignVertical: 'top',
@@ -471,35 +571,63 @@ const styles = StyleSheet.create({
   saveRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.three,
+    gap: spacing.sm,
+    flexWrap: 'wrap',
   },
   navList: {
-    gap: Spacing.two,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
   },
   navChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.two,
+    justifyContent: 'center',
+    gap: spacing.xxs,
+    minWidth: 44,
+    minHeight: 44,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radii.md,
+    borderWidth: 1,
+  },
+  navDot: {
+    width: 6,
+    height: 6,
+    borderRadius: radii.full,
+    borderWidth: 1,
   },
   navRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: spacing.sm,
   },
-  primaryButton: {
+  sectionCard: {
+    gap: spacing.sm,
+    padding: spacing.lg,
+  },
+  sectionTitleRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: Spacing.two,
-    paddingVertical: Spacing.three,
-    backgroundColor: 'rgba(60, 135, 247, 0.18)',
+    gap: spacing.sm,
   },
-  pressed: {
-    opacity: 0.6,
+  notice: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radii.md,
   },
-  errorText: {
-    color: '#c0392b',
+  noticeCopy: {
+    flex: 1,
+    gap: spacing.xxs,
+  },
+  flex: {
+    flex: 1,
+  },
+  selfStart: {
+    alignSelf: 'flex-start',
   },
 });
 

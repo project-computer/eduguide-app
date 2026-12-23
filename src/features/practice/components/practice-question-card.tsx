@@ -1,9 +1,9 @@
-import { Pressable, StyleSheet, TextInput } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Badge, Button, Card, Icon, Input } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
+import { radii, spacing } from '@/theme';
 
 import type { PracticeQuestion } from '../api/types';
 import type { AnswerStatus, AttemptAnswer } from '../attempt-state';
@@ -12,6 +12,12 @@ const STATUS_LABEL: Record<AnswerStatus, string> = {
   pending: 'Saving…',
   saved: 'Saved',
   failed: 'Not saved',
+};
+
+const STATUS_VARIANT: Record<AnswerStatus, 'warning' | 'success' | 'destructive'> = {
+  pending: 'warning',
+  saved: 'success',
+  failed: 'destructive',
 };
 
 const AnswerStatusRow = ({
@@ -26,23 +32,19 @@ const AnswerStatusRow = ({
   }
 
   return (
-    <ThemedView style={styles.statusRow}>
-      <ThemedText type="small" themeColor="textSecondary">
-        {STATUS_LABEL[answer.status]}
-      </ThemedText>
+    <View style={styles.statusRow}>
+      <Badge variant={STATUS_VARIANT[answer.status]}>{STATUS_LABEL[answer.status]}</Badge>
       {answer.status === 'failed' ? (
         <>
           {answer.error === null ? null : (
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="caption" themeColor="mutedForeground">
               {answer.error}
             </ThemedText>
           )}
-          <Pressable onPress={onRetry}>
-            <ThemedText type="linkPrimary">Try again</ThemedText>
-          </Pressable>
+          <Button label="Try again" variant="ghost" size="sm" onPress={onRetry} />
         </>
       ) : null}
-    </ThemedView>
+    </View>
   );
 };
 
@@ -73,91 +75,114 @@ export const PracticeQuestionCard = ({
   const canSaveText = trimmedDraft.length > 0 && trimmedDraft !== savedText;
 
   return (
-    <ThemedView type="backgroundElement" style={styles.card}>
-      <ThemedText type="smallBold">{question.prompt}</ThemedText>
+    <Card style={styles.card}>
+      <ThemedText type="labelStrong">{question.prompt}</ThemedText>
 
       {question.kind === 'multiple_choice' ? (
-        <ThemedView style={styles.choices}>
+        <View style={styles.choices}>
           {question.choices.map((choice) => {
             const selected = choice.id === selectedChoiceId;
             return (
-              <Pressable key={choice.id} onPress={() => onSelectChoice(choice.id)}>
-                <ThemedView
-                  type={selected ? 'backgroundSelected' : 'background'}
-                  style={styles.choice}>
-                  <ThemedText type="small">{choice.text}</ThemedText>
-                </ThemedView>
+              <Pressable
+                key={choice.id}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                accessibilityLabel={choice.text}
+                onPress={() => onSelectChoice(choice.id)}>
+                <View
+                  style={[
+                    styles.choice,
+                    {
+                      backgroundColor: selected ? theme.selected : theme.background,
+                      borderColor: selected ? theme.primary : theme.border,
+                    },
+                  ]}>
+                  <View
+                    style={[
+                      styles.radio,
+                      { borderColor: selected ? theme.primary : theme.ring },
+                    ]}>
+                    {selected ? (
+                      <View style={[styles.radioDot, { backgroundColor: theme.primary }]} />
+                    ) : null}
+                  </View>
+                  <ThemedText type="label" style={styles.choiceText}>
+                    {choice.text}
+                  </ThemedText>
+                </View>
               </Pressable>
             );
           })}
-        </ThemedView>
+        </View>
       ) : (
-        <ThemedView style={styles.shortAnswer}>
-          <TextInput
+        <View style={styles.shortAnswer}>
+          <Input
             value={draftText}
             onChangeText={onChangeDraftText}
             placeholder="Type your answer"
-            placeholderTextColor={theme.textSecondary}
             multiline
             maxLength={question.maxLength ?? undefined}
-            style={[styles.input, { backgroundColor: theme.background, color: theme.text }]}
+            accessibilityLabel="Your answer"
           />
-          <Pressable
+          <Button
+            label="Save answer"
+            size="sm"
             disabled={!canSaveText}
             onPress={onSaveText}
-            style={({ pressed }) => [
-              styles.saveButton,
-              { backgroundColor: theme.backgroundSelected },
-              (!canSaveText || pressed) && styles.pressed,
-            ]}>
-            <ThemedText type="smallBold">Save answer</ThemedText>
-          </Pressable>
-        </ThemedView>
+            style={styles.selfStart}
+          />
+        </View>
       )}
 
       <AnswerStatusRow answer={answer} onRetry={onRetry} />
-    </ThemedView>
+    </Card>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    gap: Spacing.two,
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
+    gap: spacing.md,
+    padding: spacing.lg,
   },
   choices: {
-    gap: Spacing.one,
+    gap: spacing.sm,
   },
   choice: {
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.two,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radii.md,
+    borderWidth: 1,
+  },
+  choiceText: {
+    flex: 1,
+  },
+  radio: {
+    width: 18,
+    height: 18,
+    borderRadius: radii.full,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioDot: {
+    width: 8,
+    height: 8,
+    borderRadius: radii.full,
   },
   shortAnswer: {
-    gap: Spacing.two,
+    gap: spacing.sm,
   },
-  input: {
-    borderRadius: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.three,
-    minHeight: 88,
-    fontSize: 16,
-    textAlignVertical: 'top',
-  },
-  saveButton: {
+  selfStart: {
     alignSelf: 'flex-start',
-    borderRadius: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
   },
   statusRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: Spacing.two,
-  },
-  pressed: {
-    opacity: 0.6,
+    gap: spacing.sm,
   },
 });
