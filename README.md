@@ -34,6 +34,38 @@ pnpm exec expo start
 You need a development build or Xcode/Android Studio for native modules; Expo Go
 is not the target environment.
 
+### Configuration
+
+The student flows talk to the EduGuide LMS using public runtime configuration
+(never commit real values):
+
+- `EXPO_PUBLIC_EDUGUIDE_API_URL` - REST API base including `/api/v1` (sign in,
+  home progress, running exams).
+- `EXPO_PUBLIC_EDUGUIDE_GRAPHQL_URL` - GraphQL endpoint (courses, lessons,
+  profile, notifications, assignments, search).
+
+Put them in `.env` or your shell before `pnpm exec expo start`.
+
+### Design system and language
+
+The app mirrors the EduGuide web client (`eduguide/client`) design system:
+
+- **Tokens** - every `:root` / `.dark` token from
+  `client/src/styles/globals.css` lives in `src/theme/tokens.ts` (shadcn
+  palette, app surface/status tokens, chart palette).
+- **Typography** - LINE Seed Sans (the web's `LineSeedEng`/`LineSeedThai`
+  faces, converted from the public WOFF files to TTF in `assets/fonts`) is
+  loaded with `expo-font` in `src/app/_layout.tsx`; each typography token in
+  `src/theme/tokens.ts` names its weight face (`src/theme/fonts.ts`).
+- **Components** - `src/components/ui/*` follow the web's shadcn primitives
+  (`shared/ui/*`): button variants/sizes, card radius and spacing, badge
+  variants, input, progress, page header, empty state and auth layout.
+- **Language** - the app is Thai-only like the web client. Locale namespaces
+  from `client/src/infra/i18n/locales` are copied to `src/i18n/locales`
+  (`app.json` holds strings that only exist in the mobile app) and initialised
+  in `src/i18n/config.ts` with `lng: 'th'`. User-facing strings go through
+  `useTranslation`, never hardcoded.
+
 ## CI
 
 `.github/workflows/mobile.yml` runs on a public repository:

@@ -1,0 +1,24 @@
+{
+  "VideoPlayer": {
+    "noReference": "No referenceId for this video",
+    "loading": "Loading video...",
+    "noUrl": "No video URL is available for this content.",
+    "completionAlert": {
+      "title": "Video Completed",
+      "description": "We've recorded your progress. Click 'Next' to continue to the next content."
+    },
+    "chapters": {
+      "heading": "Topics in this module",
+      "moduleLabel": "Module",
+      "nowLabel": "Now playing",
+      "completedLabel": "Completed",
+      "weakSectionTitle": "Still shaky",
+      "weakSectionBody": "Your accuracy is {{percent}}% — below the bar. Review this topic again.",
+      "weakSectionCta": "Jump to your weakest topic",
+      "weakSectionSeekCta": "Skip to the shaky clip",
+      "weakSectionTimestamp": "Video explains this at {{timestamp}}",
+      "empty": "No other topics in this module yet",
+      "loading": "Loading topics..."
+    }
+  }
+}

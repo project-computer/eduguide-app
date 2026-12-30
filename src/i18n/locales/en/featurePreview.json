@@ -1,0 +1,81 @@
+{
+  "common": {
+    "whatYoullGet": "What you'll get",
+    "stayTuned": "Stay tuned!",
+    "stayTunedDesc": "We're working hard to bring this feature to you soon."
+  },
+  "status": {
+    "comingSoon": "Coming Soon",
+    "inDevelopment": "In Development",
+    "beta": "Beta"
+  },
+  "profile": {
+    "title": "Profile",
+    "tagline": "Your learning journey at a glance",
+    "description": "Your personal dashboard to track progress, view achievements, and manage your learning experience. See how far you've come and what's next.",
+    "benefits": {
+      "personalInfo": {
+        "title": "Personal Info",
+        "description": "Manage your profile, avatar, and account settings in one place."
+      },
+      "learningProgress": {
+        "title": "Learning Progress",
+        "description": "Track your course completion rates and learning milestones."
+      },
+      "achievements": {
+        "title": "Achievements",
+        "description": "View badges and certificates you've earned along the way."
+      },
+      "statistics": {
+        "title": "Statistics",
+        "description": "Detailed insights into your study habits and performance."
+      }
+    }
+  },
+  "mixedExams": {
+    "title": "Mixed Exams",
+    "tagline": "Test your knowledge across all chapters",
+    "description": "Challenge yourself with comprehensive exams that combine questions from multiple chapters. Perfect for final exam preparation and overall knowledge assessment.",
+    "benefits": {
+      "mixedQuestions": {
+        "title": "Mixed Questions",
+        "description": "Practice with questions from all chapters combined."
+      },
+      "examSimulation": {
+        "title": "Exam Simulation",
+        "description": "Simulate real exam conditions with randomized questions."
+      },
+      "timedChallenges": {
+        "title": "Timed Challenges",
+        "description": "Test your knowledge under time pressure."
+      },
+      "comprehensiveReview": {
+        "title": "Comprehensive Review",
+        "description": "Review and strengthen weak areas across all topics."
+      }
+    }
+  },
+  "starredQuestions": {
+    "title": "Favorite Problems",
+    "tagline": "Your personal question collection",
+    "description": "Save and organize questions that matter most to you. Build a personalized study collection for targeted review and practice before important exams.",
+    "benefits": {
+      "saveQuestions": {
+        "title": "Save Important Questions",
+        "description": "Mark questions you want to review later with a single click."
+      },
+      "personalCollection": {
+        "title": "Personal Collection",
+        "description": "Build your own question bank for focused practice."
+      },
+      "quickReview": {
+        "title": "Quick Review",
+        "description": "Practice only with your starred questions before exams."
+      },
+      "targetedPractice": {
+        "title": "Targeted Practice",
+        "description": "Focus on areas where you need the most improvement."
+      }
+    }
+  }
+}

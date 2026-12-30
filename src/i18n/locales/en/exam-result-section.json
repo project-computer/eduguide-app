@@ -1,0 +1,66 @@
+{
+  "ExamResultSection": {
+    "title": "Your Test Results",
+    "overallPerformance": "Overall Performance",
+    "timeUsed": "Time Used",
+    "averageSpeed": "Average Speed",
+    "minutes": "minutes",
+    "secondsPerQuestion": "seconds/question",
+    "praise": {
+      "perfect": "Perfect Score!",
+      "almostPerfect": "Almost Perfect!",
+      "good": "Good Score!",
+      "fair": "Fair Score",
+      "needsImprovement": "Needs Improvement"
+    },
+    "timePerformance": {
+      "excellent": "Excellent Speed",
+      "good": "Good Speed",
+      "appropriate": "Appropriate Time",
+      "slow": "A Bit Slow"
+    },
+    "insights": {
+      "goodScoreFastTime": "Great! Keep reviewing regularly",
+      "goodScoreSlowTime": "Great! Can work on speed",
+      "poorScoreFastTime": "Slow down, take your time",
+      "poorScoreSlowTime": "More practice needed"
+    },
+    "loadingResults": "Loading results...",
+    "resultNotFound": "Result not found.",
+    "buttons": {
+      "viewAnswers": "View Answers",
+      "finish": "Finish",
+      "retryExam": "Retry Exam",
+      "nextContent": "Next",
+      "viewHistory": "View History",
+      "goBack": "Go Back"
+    },
+    "uploadedFile": {
+      "title": "Your uploaded file",
+      "openFile": "Open file",
+      "opening": "Opening..."
+    },
+    "selfComparison": {
+      "title": "Compare with Yourself",
+      "subtitle": "Your own numbers, on the same questions",
+      "attemptsCount": "{{count}} attempts",
+      "faster": "{{factor}}× faster",
+      "notFasterYet": "Not faster yet",
+      "scoreUp": "Score up {{delta}} points",
+      "scoreDown": "Score down {{delta}} points",
+      "scoreSteady": "Score steady",
+      "noData": "No comparison data yet",
+      "noDataHint": "Retake this block to start seeing your trend",
+      "scoreTrend": "Score per attempt",
+      "timeTrend": "Time per attempt",
+      "attempt": "Attempt",
+      "correctLabel": "Correct",
+      "totalTimeLabel": "Total time"
+    },
+    "attachWorksheet": {
+      "cta": "Attach worksheet for this block",
+      "ctaHint": "Photo or file · one upload per block",
+      "go": "Upload file"
+    }
+  }
+}

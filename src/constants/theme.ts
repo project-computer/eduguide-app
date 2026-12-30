@@ -9,6 +9,7 @@ import '@/global.css';
 import { Platform } from 'react-native';
 
 import { darkColors, layout, lightColors } from '@/theme/tokens';
+import { fontFamilies } from '@/theme/fonts';
 
 export const Colors = {
   light: lightColors,
@@ -18,14 +19,14 @@ export const Colors = {
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 /**
- * LINE Seed Sans is the reference font, but the public fonts repo only ships
- * WOFF/WOFF2 for it and React Native cannot load WOFF on native platforms, so
- * the platform font stack stays. See src/theme/tokens.ts.
+ * LINE Seed Sans (the EduGuide brand font) is loaded in src/app/_layout.tsx
+ * from assets/fonts. `sans` points at the regular face; pick a specific weight
+ * with `fontFamilies` from src/theme/fonts.
  */
 export const Fonts = Platform.select({
   ios: {
     /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
+    sans: fontFamilies.regular,
     /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
     /** iOS `UIFontDescriptorSystemDesignRounded` */
@@ -34,13 +35,13 @@ export const Fonts = Platform.select({
     mono: 'ui-monospace',
   },
   default: {
-    sans: 'normal',
+    sans: fontFamilies.regular,
     serif: 'serif',
-    rounded: 'normal',
+    rounded: fontFamilies.regular,
     mono: 'monospace',
   },
   web: {
-    sans: 'var(--font-display)',
+    sans: 'LineSeedSans, var(--font-display)',
     serif: 'var(--font-serif)',
     rounded: 'var(--font-rounded)',
     mono: 'var(--font-mono)',

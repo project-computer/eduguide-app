@@ -1,132 +1,137 @@
-import * as Device from 'expo-device';
-import { Link, type Href } from 'expo-router';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { HintRow } from '@/components/hint-row';
 import { ThemedText } from '@/components/themed-text';
-import { Card, Icon, Screen, type IconName } from '@/components/ui';
-import { WebBadge } from '@/components/web-badge';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  Icon,
+  PageHeader,
+  Screen,
+  Spinner,
+} from '@/components/ui';
 import { BottomTabInset } from '@/constants/theme';
+import { useSession } from '@/features/auth/session-context';
+import { HomeFocus } from '@/features/home/components/home-focus';
+import { QuickLink } from '@/features/home/components/quick-link';
+import { useChapters, useRunningExams } from '@/features/home/hooks';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/i18n';
+import { spacing } from '@/theme';
 import { isTablet } from '@/theme/responsive';
-import { radii, spacing } from '@/theme';
 
-type QuickAction = {
-  href: Href;
-  icon: IconName;
-  title: string;
-  description: string;
-};
-
-const QUICK_ACTIONS: QuickAction[] = [
-  {
-    href: '/courses',
-    icon: 'book',
-    title: 'Courses',
-    description: 'Your enrolled courses and lessons.',
-  },
-  {
-    href: '/practice',
-    icon: 'quiz',
-    title: 'Practice',
-    description: 'Low-stakes rehearsal with instant feedback.',
-  },
-  {
-    href: '/examinations',
-    icon: 'assignment',
-    title: 'Examinations',
-    description: 'Timed attempts controlled by the server.',
-  },
-];
-
-const getDevMenuHint = () => {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="caption">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="caption">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="caption">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+const ROLE_KEYS: Record<string, 'roles.STUDENT' | 'roles.INSTRUCTOR' | 'roles.ADMIN'> = {
+  STUDENT: 'roles.STUDENT',
+  INSTRUCTOR: 'roles.INSTRUCTOR',
+  ADMIN: 'roles.ADMIN',
 };
 
 const HomeScreen = () => {
   const theme = useTheme();
   const breakpoint = useBreakpoint();
   const tablet = isTablet(breakpoint);
+  const { state } = useSession();
+  const { t } = useTranslation('app');
+  const { t: tCommon } = useTranslation('common');
+  const chapters = useChapters();
+  const exams = useRunningExams();
+
+  const greeting =
+    state.status === 'ready'
+      ? t('home.welcome', { name: state.session.user.name })
+      : t('home.subtitle');
+  const role = state.status === 'ready' ? (state.session.user.role ?? 'STUDENT') : null;
+  const roleKey = role === null ? undefined : ROLE_KEYS[role];
 
   return (
-    <SafeAreaView
-      style={[styles.safeArea, { backgroundColor: theme.background }]}
-      edges={['top']}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]} edges={['top']}>
       <Screen contentStyle={styles.content}>
-        <View style={styles.hero}>
-          <View style={[styles.brandChip, { backgroundColor: theme.primary }]}>
-            <Icon name="school" size={28} tintColor={theme.primaryForeground} />
+        <PageHeader
+          title={t('home.title')}
+          description={greeting}
+          icon="home"
+          actions={
+            role === null ? undefined : (
+              <Badge variant="secondary">{roleKey === undefined ? role : t(roleKey)}</Badge>
+            )
+          }
+        />
+
+        {state.status === 'loading' ? <Spinner label={t('session.restoring')} /> : null}
+
+        {state.status === 'signed-out' ? (
+          <Card style={styles.noticeCard}>
+            <EmptyState
+              icon={<Icon name="lock" size={30} tintColor={theme.mutedForeground} />}
+              title={state.expired ? t('session.expiredTitle') : t('session.signedOutTitle')}
+              description={t('session.signedOutHome')}
+            />
+            <Button label={tCommon('auth.login')} fullWidth onPress={() => router.push('/sign-in')} />
+          </Card>
+        ) : null}
+
+        {state.status === 'error' ? (
+          <ErrorState title={t('session.restoreErrorTitle')} message={state.message} />
+        ) : null}
+
+        {state.status === 'ready' ? (
+          <View style={styles.stack}>
+            <HomeFocus chapters={chapters} exams={exams} />
+
+            <View style={styles.section}>
+              <ThemedText type="subheading">{t('home.explore')}</ThemedText>
+              <View style={styles.quickGrid}>
+                <QuickLink
+                  href="/courses"
+                  icon="book"
+                  title={t('links.courses')}
+                  description={t('links.coursesDescription')}
+                  style={[styles.quickItem, tablet && styles.quickItemTabletCols]}
+                />
+                <QuickLink
+                  href="/assignments"
+                  icon="assignment"
+                  title={t('links.assignments')}
+                  description={t('links.assignmentsDescription')}
+                  style={[styles.quickItem, tablet && styles.quickItemTabletCols]}
+                />
+                <QuickLink
+                  href="/notifications"
+                  icon="notifications"
+                  title={t('links.notifications')}
+                  description={t('links.notificationsDescription')}
+                  style={[styles.quickItem, tablet && styles.quickItemTabletCols]}
+                />
+                <QuickLink
+                  href="/search"
+                  icon="search"
+                  title={t('links.search')}
+                  description={t('links.searchDescription')}
+                  style={[styles.quickItem, tablet && styles.quickItemTabletCols]}
+                />
+                <QuickLink
+                  href="/practice"
+                  icon="quiz"
+                  title={t('links.practice')}
+                  description={t('links.practiceDescription')}
+                  style={[styles.quickItem, tablet && styles.quickItemTabletCols]}
+                />
+                <QuickLink
+                  href="/examinations"
+                  icon="timer"
+                  title={t('links.examinations')}
+                  description={t('links.examinationsDescription')}
+                  style={[styles.quickItem, tablet && styles.quickItemTabletCols]}
+                />
+              </View>
+            </View>
           </View>
-          <ThemedText type="display" style={styles.center}>
-            Learning Workspace
-          </ThemedText>
-          <ThemedText type="body" themeColor="mutedForeground" style={styles.center}>
-            Your courses, practice and examinations in one place.
-          </ThemedText>
-        </View>
-
-        <View style={styles.quickGrid}>
-          {QUICK_ACTIONS.map((action) => (
-            <Link key={action.title} href={action.href} asChild>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={action.title}
-                style={({ pressed }) => [
-                  styles.quickItem,
-                  tablet && styles.quickItemTablet,
-                  pressed && styles.pressed,
-                ]}>
-                <Card style={styles.quickCard}>
-                  <View style={[styles.iconChip, { backgroundColor: theme.muted }]}>
-                    <Icon name={action.icon} size={20} tintColor={theme.foreground} />
-                  </View>
-                  <View style={styles.quickCopy}>
-                    <ThemedText type="labelStrong">{action.title}</ThemedText>
-                    <ThemedText type="caption" themeColor="mutedForeground">
-                      {action.description}
-                    </ThemedText>
-                  </View>
-                  <Icon name="chevronRight" size={16} tintColor={theme.mutedForeground} />
-                </Card>
-              </Pressable>
-            </Link>
-          ))}
-        </View>
-
-        <Card style={styles.devCard}>
-          <View style={styles.sectionTitleRow}>
-            <Icon name="settings" size={18} tintColor={theme.foreground} />
-            <ThemedText type="subheading">Developer tools</ThemedText>
-          </View>
-          <HintRow
-            title="Sideload build"
-            hint={<ThemedText type="caption">Android APK from CI</ThemedText>}
-          />
-          <HintRow
-            title="Learning flow"
-            hint={<ThemedText type="caption">sign in, courses, lessons</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-        </Card>
-
-        {Platform.OS === 'web' && <WebBadge />}
+        ) : null}
       </Screen>
     </SafeAreaView>
   );
@@ -139,21 +144,11 @@ const styles = StyleSheet.create({
   content: {
     paddingBottom: BottomTabInset + spacing.xxl,
   },
-  hero: {
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingTop: spacing.lg,
+  stack: {
+    gap: spacing.xxl,
   },
-  brandChip: {
-    width: 64,
-    height: 64,
-    borderRadius: radii.xxl,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.xs,
-  },
-  center: {
-    textAlign: 'center',
+  section: {
+    gap: spacing.md,
   },
   quickGrid: {
     flexDirection: 'row',
@@ -163,39 +158,12 @@ const styles = StyleSheet.create({
   quickItem: {
     flexBasis: '100%',
   },
-  quickItemTablet: {
+  quickItemTabletCols: {
     flexBasis: '31%',
     flexGrow: 1,
   },
-  quickCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.lg,
-    minHeight: 72,
-  },
-  quickCopy: {
-    flex: 1,
-    gap: spacing.xxs,
-  },
-  iconChip: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  devCard: {
-    gap: spacing.md,
-    padding: spacing.lg,
-  },
-  sectionTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  pressed: {
-    opacity: 0.7,
+  noticeCard: {
+    paddingVertical: spacing.md,
   },
 });
 

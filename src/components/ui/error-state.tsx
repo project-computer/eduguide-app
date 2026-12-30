@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/i18n';
 import { radii, spacing } from '@/theme';
 
 import { Button } from './button';
@@ -16,26 +17,30 @@ export type ErrorStateProps = {
 };
 
 export const ErrorState = ({
-  title = 'Something went wrong',
+  title,
   message,
   onRetry,
-  retryLabel = 'Try again',
+  retryLabel,
 }: ErrorStateProps) => {
   const theme = useTheme();
+  const { t } = useTranslation('app');
+  const { t: tCommon } = useTranslation('common');
+  const resolvedTitle = title ?? tCommon('common.error');
+  const resolvedRetry = retryLabel ?? t('common.tryAgain');
 
   return (
     <Card style={styles.card}>
       <View style={[styles.iconCircle, { backgroundColor: theme.accentRedSoft }]}>
         <Icon name="error" size={24} tintColor={theme.destructive} />
       </View>
-      <ThemedText type="subheading">{title}</ThemedText>
+      <ThemedText type="subheading">{resolvedTitle}</ThemedText>
       {message === undefined ? null : (
         <ThemedText type="label" themeColor="mutedForeground">
           {message}
         </ThemedText>
       )}
       {onRetry === undefined ? null : (
-        <Button label={retryLabel} variant="outline" onPress={onRetry} style={styles.action} />
+        <Button label={resolvedRetry} variant="outline" onPress={onRetry} style={styles.action} />
       )}
     </Card>
   );

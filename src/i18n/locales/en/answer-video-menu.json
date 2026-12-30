@@ -1,0 +1,15 @@
+{
+  "answerVideoCard": {
+    "answerVideo": "Answer Video",
+    "questionNumber": "Question {{number}}",
+    "problemType": "Problem Type"
+  },
+  "answerVideoTable": {
+    "title": "Homework Answer Videos",
+    "searchPlaceholder": "Search question number or problem type",
+    "loading": "Loading video data...",
+    "noResults": "No answer videos found",
+    "noResult": "Video file not found. Please contact our staff.",
+    "answerVideoLabel": "Answer Video for Question {{number}}"
+  }
+}

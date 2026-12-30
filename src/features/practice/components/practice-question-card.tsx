@@ -3,16 +3,11 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Badge, Button, Card, Icon, Input } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/i18n';
 import { radii, spacing } from '@/theme';
 
 import type { PracticeQuestion } from '../api/types';
 import type { AnswerStatus, AttemptAnswer } from '../attempt-state';
-
-const STATUS_LABEL: Record<AnswerStatus, string> = {
-  pending: 'Saving…',
-  saved: 'Saved',
-  failed: 'Not saved',
-};
 
 const STATUS_VARIANT: Record<AnswerStatus, 'warning' | 'success' | 'destructive'> = {
   pending: 'warning',
@@ -27,13 +22,20 @@ const AnswerStatusRow = ({
   answer: AttemptAnswer | null;
   onRetry: () => void;
 }) => {
+  const { t } = useTranslation('app');
   if (answer === null) {
     return null;
   }
+  const statusLabel =
+    answer.status === 'pending'
+      ? t('practice.saving')
+      : answer.status === 'saved'
+        ? t('practice.savedOne')
+        : t('practice.failedOne');
 
   return (
     <View style={styles.statusRow}>
-      <Badge variant={STATUS_VARIANT[answer.status]}>{STATUS_LABEL[answer.status]}</Badge>
+      <Badge variant={STATUS_VARIANT[answer.status]}>{statusLabel}</Badge>
       {answer.status === 'failed' ? (
         <>
           {answer.error === null ? null : (
@@ -41,7 +43,7 @@ const AnswerStatusRow = ({
               {answer.error}
             </ThemedText>
           )}
-          <Button label="Try again" variant="ghost" size="sm" onPress={onRetry} />
+          <Button label={t('common.tryAgain')} variant="ghost" size="sm" onPress={onRetry} />
         </>
       ) : null}
     </View>
@@ -68,6 +70,7 @@ export const PracticeQuestionCard = ({
   onRetry,
 }: PracticeQuestionCardProps) => {
   const theme = useTheme();
+  const { t } = useTranslation('app');
   const selectedChoiceId =
     answer !== null && answer.value.kind === 'choice' ? answer.value.choiceId : null;
   const savedText = answer !== null && answer.value.kind === 'text' ? answer.value.text : null;
@@ -119,13 +122,13 @@ export const PracticeQuestionCard = ({
           <Input
             value={draftText}
             onChangeText={onChangeDraftText}
-            placeholder="Type your answer"
+            placeholder={t('practice.answerPlaceholder')}
             multiline
             maxLength={question.maxLength ?? undefined}
-            accessibilityLabel="Your answer"
+            accessibilityLabel={t('practice.answerLabel')}
           />
           <Button
-            label="Save answer"
+            label={t('practice.saveAnswer')}
             size="sm"
             disabled={!canSaveText}
             onPress={onSaveText}

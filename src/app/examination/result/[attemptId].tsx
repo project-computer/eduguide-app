@@ -25,6 +25,7 @@ import {
   recordAttemptResult,
 } from '@/features/examination/repositories/attempt-repository';
 import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/i18n';
 import { radii, spacing } from '@/theme';
 
 type ResultState =
@@ -33,13 +34,6 @@ type ResultState =
   | { status: 'missing' }
   | { status: 'error'; message: string }
   | { status: 'ready'; result: AttemptResult };
-
-const STATUS_TITLE: Record<AttemptResult['status'], string> = {
-  submitted: 'Attempt submitted',
-  pending_grading: 'Attempt submitted - grading in progress',
-  expired: 'Attempt expired',
-  invalid: 'Attempt not accepted',
-};
 
 const STATUS_VARIANT: Record<AttemptResult['status'], BadgeVariant> = {
   submitted: 'success',
@@ -50,21 +44,22 @@ const STATUS_VARIANT: Record<AttemptResult['status'], BadgeVariant> = {
 
 const ResultView = ({ result }: { result: AttemptResult }) => {
   const theme = useTheme();
+  const { t } = useTranslation('app');
   const honest = result.status !== 'submitted' && result.status !== 'pending_grading';
 
   return (
     <View style={styles.stack}>
       <PageHeader
-        title={STATUS_TITLE[result.status]}
+        title={t(`exam.result.${result.status}`)}
         icon={honest ? 'error' : 'checkCircle'}
-        description="The LMS is the source of truth for this result."
-        actions={<Badge variant={STATUS_VARIANT[result.status]}>{result.status.replace('_', ' ')}</Badge>}
+        description={t('exam.result.description')}
+        actions={<Badge variant={STATUS_VARIANT[result.status]}>{t(`exam.result.${result.status}`)}</Badge>}
       />
 
       {result.score === null || result.maxScore === null ? null : (
         <Card style={styles.scoreCard}>
           <ThemedText type="overline" themeColor="mutedForeground">
-            SCORE
+            {t('exam.result.score')}
           </ThemedText>
           <ThemedText
             type="display"
@@ -73,7 +68,7 @@ const ResultView = ({ result }: { result: AttemptResult }) => {
           </ThemedText>
           {result.passed === null ? null : (
             <Badge variant={result.passed ? 'success' : 'destructive'}>
-              {result.passed ? 'Passed' : 'Not passed'}
+              {result.passed ? t('exam.result.passed') : t('exam.result.notPassed')}
             </Badge>
           )}
         </Card>
@@ -88,11 +83,11 @@ const ResultView = ({ result }: { result: AttemptResult }) => {
       <View style={styles.timestamps}>
         <ThemedText type="caption" themeColor="mutedForeground">
           {result.submittedAt === null
-            ? 'The server did not record a submission time.'
-            : `Server submission time: ${result.submittedAt}`}
+            ? t('exam.result.noSubmittedAt')
+            : t('exam.result.submittedAt', { date: result.submittedAt })}
         </ThemedText>
         <ThemedText type="caption" themeColor="mutedForeground">
-          Result received from the server at {result.serverTime}.
+          {t('exam.result.receivedAt', { date: result.serverTime })}
         </ThemedText>
       </View>
     </View>
@@ -104,6 +99,7 @@ const ResultScreen = () => {
   const { session } = useSession();
   const [state, setState] = useState<ResultState>({ status: 'loading' });
   const theme = useTheme();
+  const { t } = useTranslation('app');
 
   useEffect(() => {
     if (session === null) {
@@ -145,26 +141,26 @@ const ResultScreen = () => {
 
   return (
     <Screen>
-      {state.status === 'loading' ? <Spinner label="Loading the result…" /> : null}
+      {state.status === 'loading' ? <Spinner label={t('exam.result.loading')} /> : null}
       {state.status === 'signed-out' ? (
         <Card style={styles.noticeCard}>
           <EmptyState
-            icon={<Icon name="lock" size={30} tintColor={theme.mutedForeground} />}
-            title="You are signed out"
-            description="Sign in to see this attempt result."
+            icon={<Icon name="lock" size={40} tintColor={theme.mutedForeground} />}
+            title={t('session.signedOutTitle')}
+            description={t('exam.result.signedOut')}
           />
           <SignInLink />
         </Card>
       ) : null}
       {state.status === 'missing' ? (
         <EmptyState
-          icon={<Icon name="search" size={30} tintColor={theme.mutedForeground} />}
-          title="Result not found"
-          description="This attempt is not stored for the signed-in account."
+          icon={<Icon name="search" size={40} tintColor={theme.mutedForeground} />}
+          title={t('exam.result.notFoundTitle')}
+          description={t('exam.result.notFoundDescription')}
         />
       ) : null}
       {state.status === 'error' ? (
-        <ErrorState title="Could not load the result" message={state.message} />
+        <ErrorState title={t('exam.result.loadErrorTitle')} message={state.message} />
       ) : null}
       {state.status === 'ready' ? <ResultView result={state.result} /> : null}
     </Screen>

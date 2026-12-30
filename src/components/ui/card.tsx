@@ -4,6 +4,7 @@ import { ThemedText, type ThemedTextProps } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
 import { radii, shadows, spacing } from '@/theme';
 
+/** Card — rounded-lg border bg-card shadow-xs, matching the web's shadcn card. */
 export const Card = ({ style, ...rest }: ViewProps) => {
   const theme = useTheme();
   return (
@@ -41,24 +42,22 @@ export const CardFooter = ({ style, ...rest }: ViewProps) => (
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: radii.xl,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radii.lg,
+    borderWidth: 1,
   },
   header: {
-    gap: spacing.xs,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.md,
+    gap: 6,
+    padding: spacing.xxl,
   },
   content: {
-    paddingHorizontal: spacing.xl,
-    paddingBottom: spacing.xl,
+    paddingHorizontal: spacing.xxl,
+    paddingBottom: spacing.xxl,
   },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingHorizontal: spacing.xl,
-    paddingBottom: spacing.xl,
+    paddingHorizontal: spacing.xxl,
+    paddingBottom: spacing.xxl,
   },
 });

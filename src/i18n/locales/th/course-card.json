@@ -1,0 +1,9 @@
+{
+  "courseCompleted": "เรียนเสร็จสมบูรณ์",
+  "courseInProgress": "กำลังเรียน",
+  "notStarted": "ยังไม่เริ่ม",
+  "moreCategories": "+อีก {{count}}",
+  "continueLearning": "เรียนต่อ",
+  "startLearning": "เริ่มเรียน",
+  "reviewCourse": "ทบทวนบทเรียน"
+}

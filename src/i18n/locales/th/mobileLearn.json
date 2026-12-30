@@ -1,0 +1,32 @@
+{
+  "homework": {
+    "tabs": {
+      "homework": "การบ้าน",
+      "history": "ประวัติ",
+      "solutions": "เฉลย"
+    },
+    "openTfQuiz": "ทำแบบทดสอบถูกผิด",
+    "backToSets": "กลับไปเลือกชุด",
+    "start": "เริ่มทำ",
+    "startExam": "เริ่มทำข้อสอบ",
+    "checklistHint": "ติ๊กสถานะทีละข้อหลังทำโจทย์ในไฟล์การบ้าน",
+    "saveFailed": "บันทึกสถานะไม่สำเร็จ ลองใหม่อีกครั้ง",
+    "viewResult": "ดูผลสอบ",
+    "viewSolutions": "ดูเฉลย",
+    "attemptTitle": "การบ้าน",
+    "attempt": "ครั้งที่",
+    "correct": "ถูก",
+    "wrong": "ผิด",
+    "noSolutions": "ยังไม่มีเฉลย",
+    "openVideo": "เปิดวิดีโอเฉลย",
+    "openFile": "เปิดไฟล์เฉลย",
+    "questionImage": "รูปโจทย์",
+    "openSet": "เปิดโหมดชุดการบ้าน (ฝึกทีละข้อ)"
+  },
+  "homeworkSet": {
+    "questionImageAlt": "รูปโจทย์",
+    "openVideo": "เปิดวิดีโอเฉลย",
+    "openFile": "เปิดไฟล์เฉลย",
+    "hideSolution": "ซ่อนเฉลย"
+  }
+}

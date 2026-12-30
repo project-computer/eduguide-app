@@ -10,14 +10,21 @@ import { z } from 'zod';
 
 export const userPayloadSchema = z.object({
   id: z.string().min(1),
-  display_name: z.string().min(1),
+  name: z.string().min(1),
   email: z.string().min(1),
+  role: z.string().min(1).optional(),
 });
 
+/** `expiresAt` is unix seconds on login and an RFC3339 string on register. */
+export const expiresAtPayloadSchema = z.union([
+  z.number().int().positive(),
+  z.string().min(1).refine((value) => !Number.isNaN(Date.parse(value)), 'Expected a timestamp'),
+]);
+
 export const signInPayloadSchema = z.object({
-  access_token: z.string().min(1),
-  token_type: z.string().optional(),
-  expires_in: z.number().int().positive(),
+  accessToken: z.string().min(1),
+  refreshToken: z.string().optional(),
+  expiresAt: expiresAtPayloadSchema,
   user: userPayloadSchema,
 });
 
@@ -96,6 +103,7 @@ export const sessionSchema = z.object({
     id: z.string().min(1),
     name: z.string().min(1),
     email: z.string().min(1),
+    role: z.string().min(1).optional(),
   }),
   expiresAt: z.string().min(1),
 });

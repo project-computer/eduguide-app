@@ -1,4 +1,4 @@
-import { Link, router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
@@ -27,16 +27,18 @@ import type {
 } from '@/features/examination/types';
 import { RemoteStateView, StatusMessage } from '@/features/learning/components/remote-state-view';
 import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/i18n';
 import { radii, spacing } from '@/theme';
 
 const ErrorNotice = ({ message }: { message: string }) => {
   const theme = useTheme();
+  const { t } = useTranslation('app');
   return (
     <View style={[styles.notice, { backgroundColor: theme.accentRedSoft }]}>
       <Icon name="error" size={18} tintColor={theme.destructive} />
       <View style={styles.noticeCopy}>
         <ThemedText type="labelStrong" style={{ color: theme.destructive }}>
-          Something went wrong
+          {t('exam.somethingWrong')}
         </ThemedText>
         <ThemedText type="caption" style={{ color: theme.destructive }}>
           {message}
@@ -68,6 +70,7 @@ type QuestionCardProps = {
 
 const QuestionCard = ({ question, index, total, runtime, disabled }: QuestionCardProps) => {
   const theme = useTheme();
+  const { t } = useTranslation('app');
   const stored = runtime.answers[question.id];
   const [draft, setDraft] = useState(() =>
     stored?.answer?.kind === 'text' ? stored.answer.text : '',
@@ -81,7 +84,7 @@ const QuestionCard = ({ question, index, total, runtime, disabled }: QuestionCar
     <Card style={styles.questionCard}>
       <View style={styles.questionHeader}>
         <Badge variant="secondary">
-          Question {index + 1} of {total}
+          {t('exam.questionProgress', { current: index + 1, total })}
         </Badge>
         <ThemedText type="labelStrong" style={styles.flex}>
           {question.prompt}
@@ -95,9 +98,9 @@ const QuestionCard = ({ question, index, total, runtime, disabled }: QuestionCar
             onChangeText={setDraft}
             editable={!disabled}
             multiline
-            placeholder="Type your answer"
+            placeholder={t('exam.answerPlaceholder')}
             placeholderTextColor={theme.mutedForeground}
-            accessibilityLabel="Your answer"
+            accessibilityLabel={t('exam.answerLabel')}
             style={[
               styles.answerInput,
               {
@@ -108,7 +111,7 @@ const QuestionCard = ({ question, index, total, runtime, disabled }: QuestionCar
             ]}
           />
           <Button
-            label="Save answer"
+            label={t('exam.saveAnswer')}
             variant="outline"
             size="sm"
             disabled={disabled || draft.trim().length === 0}
@@ -161,7 +164,7 @@ const QuestionCard = ({ question, index, total, runtime, disabled }: QuestionCar
           })}
           {multiple ? (
             <ThemedText type="caption" themeColor="mutedForeground">
-              Select every answer that applies.
+              {t('exam.selectAll')}
             </ThemedText>
           ) : null}
         </View>
@@ -170,14 +173,14 @@ const QuestionCard = ({ question, index, total, runtime, disabled }: QuestionCar
       <View style={styles.saveRow}>
         {stored === undefined ? (
           <ThemedText type="caption" themeColor="mutedForeground">
-            Not answered yet
+            {t('exam.notAnswered')}
           </ThemedText>
         ) : (
           <SaveStateBadge state={stored.saveState} />
         )}
         {stored?.saveState === 'failed' ? (
           <Button
-            label="Retry"
+            label={t('exam.retry')}
             variant="ghost"
             size="sm"
             onPress={() => void runtime.retryAnswer(question.id)}
@@ -200,6 +203,7 @@ const QuestionNavigation = ({
   onSelect: (index: number) => void;
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation('app');
   return (
     <ScrollView
       horizontal
@@ -212,7 +216,11 @@ const QuestionNavigation = ({
           <Pressable
             key={question.id}
             accessibilityRole="button"
-            accessibilityLabel={`Question ${index + 1}${answered ? ', answered' : ''}`}
+            accessibilityLabel={
+              answered
+                ? t('exam.questionNavAnswered', { n: index + 1 })
+                : t('exam.questionNavLabel', { n: index + 1 })
+            }
             accessibilityState={{ selected: active }}
             onPress={() => onSelect(index)}>
             <View
@@ -235,7 +243,7 @@ const QuestionNavigation = ({
                     backgroundColor: answered
                       ? active
                         ? theme.primaryForeground
-                        : theme.success
+                        : theme.accentGreen
                       : 'transparent',
                     borderColor: active ? theme.primaryForeground : theme.mutedForeground,
                   },
@@ -257,23 +265,26 @@ const InstructionsView = ({
   runtime: AttemptRuntime;
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation('app');
+  const meta =
+    examination.durationMinutes === null
+      ? t('exam.headerMetaUntimed', { n: examination.questionCount })
+      : t('exam.headerMeta', {
+          n: examination.questionCount,
+          minutes: examination.durationMinutes,
+        });
 
   return (
     <View style={styles.stack}>
       <PageHeader
         title={examination.title}
-        description={
-          examination.description ??
-          `${examination.questionCount} question${examination.questionCount === 1 ? '' : 's'}${
-            examination.durationMinutes === null ? '' : ` · ${examination.durationMinutes} min`
-          } · timer controlled by the server`
-        }
+        description={examination.description ?? meta}
         icon="assignment"
       />
 
       {examination.instructions === null ? null : (
         <Card style={styles.sectionCard}>
-          <ThemedText type="subheading">Instructions</ThemedText>
+          <ThemedText type="subheading">{t('exam.instructions')}</ThemedText>
           <ThemedText type="label">{examination.instructions}</ThemedText>
         </Card>
       )}
@@ -281,12 +292,12 @@ const InstructionsView = ({
       <Card style={styles.sectionCard}>
         <View style={styles.sectionTitleRow}>
           <Icon name="timer" size={18} tintColor={theme.foreground} />
-          <ThemedText type="subheading">Offline answering</ThemedText>
+          <ThemedText type="subheading">{t('exam.offlineTitle')}</ThemedText>
         </View>
         <ThemedText type="label" themeColor="mutedForeground">
           {examination.configuration.offlineAnswering === 'allowed'
-            ? 'This examination allows answers while offline. They are queued on this device and sent when you reconnect.'
-            : 'This examination does not allow answers while offline. Stay connected while answering.'}
+            ? t('exam.offlineAllowed')
+            : t('exam.offlineForbidden')}
         </ThemedText>
       </Card>
 
@@ -295,12 +306,12 @@ const InstructionsView = ({
 
       {examination.availability !== 'available' ? (
         <StatusMessage
-          title="This examination is not open"
-          detail="The LMS reports it as unavailable. Come back when it opens."
+          title={t('exam.notOpenTitle')}
+          detail={t('exam.notOpenDetail')}
         />
       ) : (
         <Button
-          label={runtime.busy ? 'Starting…' : 'Start attempt'}
+          label={runtime.busy ? t('exam.starting') : t('exam.startAttempt')}
           loading={runtime.busy}
           size="lg"
           fullWidth
@@ -323,16 +334,14 @@ const AttemptView = ({
   const active = questions[safeIndex] ?? null;
   const offline = runtime.machine.name === 'CONNECTION_INTERRUPTED';
   const answerDisabled = offline && runtime.offlineAnswering === 'forbidden';
+  const { t } = useTranslation('app');
 
   return (
     <View style={styles.stack}>
       <AttemptTimer remaining={runtime.remaining} connectionLost={offline} />
 
       {answerDisabled ? (
-        <StatusMessage
-          title="Answers are paused"
-          detail="You are offline and this examination does not allow offline answers. Reconnect to keep answering."
-        />
+        <StatusMessage title={t('exam.pausedTitle')} detail={t('exam.pausedDetail')} />
       ) : null}
 
       {runtime.error === null ? null : <ErrorNotice message={runtime.error} />}
@@ -346,7 +355,7 @@ const AttemptView = ({
       />
 
       {active === null ? (
-        <StatusMessage title="This examination has no questions." />
+        <StatusMessage title={t('exam.noQuestions')} />
       ) : (
         <QuestionCard
           key={active.id}
@@ -360,13 +369,13 @@ const AttemptView = ({
 
       <View style={styles.navRow}>
         <Button
-          label="Previous"
+          label={t('exam.previous')}
           variant="secondary"
           disabled={safeIndex === 0}
           onPress={() => setActiveIndex(Math.max(0, safeIndex - 1))}
         />
         <Button
-          label="Next"
+          label={t('exam.next')}
           variant="secondary"
           disabled={safeIndex >= questions.length - 1}
           onPress={() => setActiveIndex(Math.min(questions.length - 1, safeIndex + 1))}
@@ -374,7 +383,7 @@ const AttemptView = ({
       </View>
 
       <Button
-        label="Review and submit"
+        label={t('exam.reviewSubmit')}
         size="lg"
         fullWidth
         onPress={runtime.requestSubmit}
@@ -390,31 +399,33 @@ const SubmitConfirmationView = ({
   questions: ExaminationQuestion[];
   runtime: AttemptRuntime;
 }) => {
+  const { t } = useTranslation('app');
   const unanswered = questions.filter((question) =>
     isAnswerEmpty(runtime.answers[question.id]?.answer ?? null),
   ).length;
 
   return (
     <View style={styles.stack}>
-      <PageHeader title="Submit this attempt?" icon="checkCircle" />
+      <PageHeader title={t('exam.submitTitle')} icon="checkCircle" />
       <Card style={styles.sectionCard}>
         <ThemedText type="label" themeColor="mutedForeground">
           {unanswered === 0
-            ? 'Every question has an answer. '
-            : `${unanswered} question${unanswered === 1 ? '' : 's'} still unanswered. `}
-          The server decides the final result, and answers cannot be changed after a successful
-          submission.
+            ? t('exam.allAnswered')
+            : t('exam.unanswered', { n: unanswered })}
+          {t('exam.submitNote')}
         </ThemedText>
         {runtime.remaining === null ? null : (
-          <ThemedText type="labelStrong">Time left (server): {runtime.remaining.label}</ThemedText>
+          <ThemedText type="labelStrong">
+            {t('exam.serverTimeLeft', { time: runtime.remaining.label })}
+          </ThemedText>
         )}
       </Card>
       {runtime.error === null ? null : <ErrorNotice message={runtime.error} />}
       {runtime.notice === null ? null : <Notice message={runtime.notice} />}
       <View style={styles.navRow}>
-        <Button label="Keep answering" variant="secondary" onPress={runtime.cancelSubmit} />
+        <Button label={t('exam.keepAnswering')} variant="secondary" onPress={runtime.cancelSubmit} />
         <Button
-          label={runtime.busy ? 'Submitting…' : 'Submit now'}
+          label={runtime.busy ? t('exam.submitting') : t('exam.submitNow')}
           loading={runtime.busy}
           onPress={() => void runtime.confirmSubmit()}
         />
@@ -423,46 +434,51 @@ const SubmitConfirmationView = ({
   );
 };
 
-const SubmissionPendingView = ({ runtime }: { runtime: AttemptRuntime }) => (
-  <View style={styles.stack}>
-    <StatusMessage
-      title="Submission pending"
-      detail="The LMS has not confirmed the submission yet. Retrying is safe: the same submission id is reused, so it cannot be submitted twice."
-    />
-    {runtime.error === null ? null : <ErrorNotice message={runtime.error} />}
-    {runtime.notice === null ? null : <Notice message={runtime.notice} />}
-    <Button
-      label={runtime.busy ? 'Checking with the LMS…' : 'Retry submission'}
-      loading={runtime.busy}
-      fullWidth
-      onPress={() => void runtime.retrySubmit()}
-    />
-  </View>
-);
+const SubmissionPendingView = ({ runtime }: { runtime: AttemptRuntime }) => {
+  const { t } = useTranslation('app');
+  return (
+    <View style={styles.stack}>
+      <StatusMessage title={t('exam.pendingTitle')} detail={t('exam.pendingDetail')} />
+      {runtime.error === null ? null : <ErrorNotice message={runtime.error} />}
+      {runtime.notice === null ? null : <Notice message={runtime.notice} />}
+      <Button
+        label={runtime.busy ? t('exam.checking') : t('exam.retrySubmit')}
+        loading={runtime.busy}
+        fullWidth
+        onPress={() => void runtime.retrySubmit()}
+      />
+    </View>
+  );
+};
 
-const ExpiredView = ({ runtime }: { runtime: AttemptRuntime }) => (
-  <View style={styles.stack}>
-    <StatusMessage
-      title="This attempt has expired"
-      detail={
-        runtime.error ??
-        'The server no longer accepts answers for this attempt. Nothing was submitted on your behalf.'
-      }
-    />
-    {runtime.attempt === null ? null : (
-      <Link
-        href={{
-          pathname: '/examination/result/[attemptId]',
-          params: { attemptId: runtime.attempt.id },
-        }}>
-        <ThemedText type="linkPrimary">See the server result</ThemedText>
-      </Link>
-    )}
-  </View>
-);
+const ExpiredView = ({ runtime }: { runtime: AttemptRuntime }) => {
+  const { t } = useTranslation('app');
+  return (
+    <View style={styles.stack}>
+      <StatusMessage
+        title={t('exam.expiredTitle')}
+        detail={runtime.error ?? t('exam.expiredDetail')}
+      />
+      {runtime.attempt === null ? null : (
+        <Button
+          label={t('exam.seeResult')}
+          variant="outline"
+          onPress={() =>
+            router.push({
+              pathname: '/examination/result/[attemptId]',
+              params: { attemptId: runtime.attempt!.id },
+            })
+          }
+          style={styles.selfStart}
+        />
+      )}
+    </View>
+  );
+};
 
 const AttemptBody = ({ examination }: { examination: ExaminationDetail }) => {
   const runtime = useAttemptRuntime(examination);
+  const { t } = useTranslation('app');
   const questions = useMemo(
     () => [...examination.questions].sort((left, right) => left.position - right.position),
     [examination.questions],
@@ -481,8 +497,8 @@ const AttemptBody = ({ examination }: { examination: ExaminationDetail }) => {
   if (runtime.recovery === 'recovering' || runtime.machine.name === 'RECOVERING') {
     return (
       <StatusMessage
-        title="Restoring your attempt…"
-        detail="Loading the answers saved on this device."
+        title={t('exam.recoveringTitle')}
+        detail={t('exam.recoveringDetail')}
       />
     );
   }
@@ -499,7 +515,7 @@ const AttemptBody = ({ examination }: { examination: ExaminationDetail }) => {
       return <ExpiredView runtime={runtime} />;
     case 'SUBMITTED':
     case 'RESULTS':
-      return <StatusMessage title="Opening the result…" />;
+      return <StatusMessage title={t('exam.openingResult')} />;
     case 'CONNECTION_INTERRUPTED':
     case 'IN_PROGRESS':
       return <AttemptView questions={questions} runtime={runtime} />;
@@ -509,13 +525,14 @@ const AttemptBody = ({ examination }: { examination: ExaminationDetail }) => {
 const ExaminationScreen = () => {
   const { examinationId } = useLocalSearchParams<{ examinationId: string }>();
   const examination = useExamination(examinationId);
+  const { t } = useTranslation('app');
 
   return (
     <Screen>
       <RemoteStateView
         state={examination.state}
         onRetry={examination.reload}
-        emptyMessage="This examination is not available.">
+        emptyMessage={t('exam.notAvailable')}>
         {(detail) => <AttemptBody examination={detail} />}
       </RemoteStateView>
     </Screen>

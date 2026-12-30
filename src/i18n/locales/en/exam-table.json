@@ -1,0 +1,23 @@
+{
+  "searchPlaceholder": "Search exams...",
+  "allExams": "All Exams",
+  "allCategories": "All Categories",
+  "byGrade": "By Grade",
+  "grade10Sem1": "Grade 10 Semester 1",
+  "grade10Sem2": "Grade 10 Semester 2",
+  "grade11Sem1": "Grade 11 Semester 1",
+  "grade11Sem2": "Grade 11 Semester 2",
+  "grade12Sem1": "Grade 12 Semester 1",
+  "grade12Sem2": "Grade 12 Semester 2",
+  "byContent": "By Content",
+  "mechanics": "Mechanics",
+  "propertiesOfSubstances": "Properties of Substances",
+  "waves": "Waves",
+  "electricity": "Electricity",
+  "modernPhysics": "Modern Physics",
+  "allStatus": "All Status",
+  "examTaken": "Exam Taken",
+  "examNotTaken": "Not Taken Yet",
+  "noExamsFound": "No Exams Found",
+  "checkSpellingOrAdjustFilters": "Please check your spelling or adjust your filters"
+}

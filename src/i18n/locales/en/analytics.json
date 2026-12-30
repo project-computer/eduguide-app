@@ -1,0 +1,96 @@
+{
+  "page": {
+    "title": "Instructor Analytics",
+    "courseOverview": "Course Overview",
+    "charts": "Charts",
+    "quickStats": "Quick Stats",
+    "studentProgress": "Student Progress",
+    "emptyState": "No student enrollment data yet. Students will appear here once they enroll in your courses.",
+    "downloadCsv": "Download CSV"
+  },
+  "table": {
+    "headers": {
+      "studentName": "Student Name",
+      "course": "Course",
+      "completion": "Completion %",
+      "status": "Status",
+      "lastAccessed": "Last Accessed"
+    },
+    "status": {
+      "NOT_STARTED": "Not started",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed"
+    }
+  },
+  "stats": {
+    "totalCourses": "Total Courses",
+    "enrolledStudents": "Enrolled Students",
+    "avgCompletion": "Avg Completion",
+    "totalStudents": "Total Students",
+    "averageScore": "Average Score",
+    "completionRate": "Completion Rate",
+    "activeCourses": "Active Courses"
+  },
+  "charts": {
+    "viewMode": {
+      "distribution": "Distribution",
+      "byCourse": "By Course"
+    },
+    "statusFilter": {
+      "ALL": "All",
+      "COMPLETED": "Completed",
+      "IN_PROGRESS": "In progress",
+      "NOT_STARTED": "Not started"
+    },
+    "distribution": {
+      "title": "Completion Distribution",
+      "totalStudents": "{{count}} total students"
+    },
+    "course": {
+      "title": "Course Comparison",
+      "subtitle": "Enrolled students & avg completion",
+      "enrolled": "Enrolled",
+      "avgCompletion": "Avg Completion",
+      "enrolledValue": "{{count}} students",
+      "completionValue": "{{value}}%"
+    }
+  },
+  "accessDenied": "You do not have permission to view analytics. This page is only available for instructors and administrators.",
+  "quizAttemptAnalyzer": {
+    "title": "Quiz Attempt Analysis",
+    "loadError": "Failed to load analytics: {{message}}",
+    "emptyState": "No analytics data available",
+    "stats": {
+      "totalAttempts": "Total Attempts",
+      "firstAttempt": "First Attempt",
+      "improvement": "Improvement",
+      "percentile": "Percentile"
+    },
+    "scoreTrajectory": {
+      "title": "Score Trajectory",
+      "xAxis": "Attempt #",
+      "yAxis": "Score %",
+      "tooltip": "Score"
+    },
+    "timeDistribution": {
+      "title": "Time Distribution (seconds/question)",
+      "buckets": {
+        "fast": "<30s",
+        "medium": "30-60s",
+        "slow": "60-90s",
+        "slower": "90-120s",
+        "slowest": "120s+"
+      },
+      "tooltipLabel": "Questions"
+    },
+    "weakTopics": {
+      "title": "Weak Topics",
+      "attempts": "{{count}} attempts"
+    },
+    "missedQuestions": {
+      "title": "Frequently Missed Questions",
+      "lastAttempted": "Last attempted: {{date}}",
+      "missedCount": "{{count}}x"
+    }
+  }
+}

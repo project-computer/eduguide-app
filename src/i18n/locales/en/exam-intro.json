@@ -1,0 +1,16 @@
+{
+  "examIntro": {
+    "badge": "Exam",
+    "pleaseRead": "Please read the exam rules carefully before starting the exam.",
+    "rules": "Exam Rules",
+    "calculationProblems": "The exam consists of {{count}} calculation problems with a {{time}}-minute time limit (3 minutes per question).",
+    "submitPdf": "You must submit a PDF file with your calculations after completing the exam.",
+    "noReturn": "Once submitted, you cannot retake the exam for this attempt.",
+    "startWarning": "When you click \"Start Exam\", the timer will begin immediately. Make sure you are ready before starting.",
+    "notFound": "Exam title not found",
+    "loading": "Loading exam details...",
+    "statQuestions": "Questions",
+    "statMinutes": "Minutes",
+    "statSubmission": "Submission"
+  }
+}

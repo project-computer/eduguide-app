@@ -1,0 +1,75 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success!",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "submit": "Submit",
+    "back": "Back",
+    "next": "Next",
+    "noContent": "No content available in this lesson"
+  },
+  "auth": {
+    "login": "Login",
+    "logout": "Logout",
+    "register": "Register",
+    "forgotPassword": "Forgot Password?",
+    "email": "Email",
+    "password": "Password",
+    "username": "Username",
+    "confirmPassword": "Confirm password",
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "tryAgain": "If you forget your password, please contact the administrator via LINE or Discord.",
+    "loggingIn": "Logging in...",
+    "or": "or",
+    "marketingOptIn": "Send me learning tips and free course updates.",
+    "parentalConsent": "I am 18 or older, or my parent/guardian consents to my use of this service, and I agree that usage data (such as how I found EduGuide) may be recorded to improve it.",
+    "parentalConsentRequired": "Please confirm you are 18 or older or have your parent/guardian's consent.",
+    "registering": "Creating your account...",
+    "registrationFailed": "Could not create the account. Please try again.",
+    "invalid": {
+      "usernameLength": "Username must be 2–50 characters",
+      "usernameLetters": "Username can only contain Thai or English letters, numbers, spaces, _ and -",
+      "email": "Please enter a valid email address",
+      "passwordLength": "Password must be 6–100 characters",
+      "passwordMix": "Password must contain at least one uppercase letter, one lowercase letter, and one number",
+      "passwordMatch": "Passwords do not match",
+      "passwordConfirm": "Please confirm your password"
+    }
+  },
+  "navigation": {
+    "home": "Home",
+    "profile": "Profile",
+    "settings": "Settings",
+    "dashboard": "Dashboard",
+    "logout": "Logout",
+    "hello": "Welcome",
+    "logout_confirmation_title": "Confirm logout",
+    "logout_confirmation_description": "Are you sure you want to log out?",
+    "cancel": "Cancel",
+    "confirm": "Log out"
+  },
+  "imageZoom": {
+    "expand": "Fullscreen",
+    "close": "Close",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "reset": "Reset zoom",
+    "hint": "Pinch to zoom · drag to pan"
+  },
+  "sidebar": {
+    "user": "User",
+    "course": "Course"
+  },
+  "error": {
+    "generic": "Something went wrong. Please try again.",
+    "notFound": "Page not found",
+    "unauthorized": "Please login to continue",
+    "network": "Network error. Please check your connection.",
+    "sessionExpired": "Session expired. Please log in again."
+  }
+}

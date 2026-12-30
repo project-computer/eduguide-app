@@ -3,17 +3,17 @@
  * exactly one state at a time so stale content is never shown as success.
  */
 
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button, EmptyState, ErrorState, Icon, Spinner } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/i18n';
 import { radii, spacing } from '@/theme';
 
 import type { RemoteState } from '../hooks';
-
 export const StatusMessage = ({ title, detail }: { title: string; detail?: string }) => {
   const theme = useTheme();
   return (
@@ -31,26 +31,32 @@ export const StatusMessage = ({ title, detail }: { title: string; detail?: strin
 
 export const LoadingMessage = ({ label }: { label: string }) => <Spinner label={label} />;
 
-export const SignInLink = ({ label = 'Sign in' }: { label?: string }) => (
-  <Link href="/sign-in" asChild>
+export const SignInLink = ({ label }: { label?: string }) => {
+  const { t } = useTranslation('common');
+  const text = label ?? t('auth.login');
+  return (
     <Pressable
       accessibilityRole="link"
-      accessibilityLabel={label}
+      accessibilityLabel={text}
+      onPress={() => router.push('/sign-in')}
       style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
-      <ThemedText type="linkPrimary">{label}</ThemedText>
+      <ThemedText type="linkPrimary">{text}</ThemedText>
     </Pressable>
-  </Link>
-);
+  );
+};
 
-export const RetryButton = ({ onRetry }: { onRetry: () => void }) => (
-  <Button
-    label="Try again"
-    variant="outline"
-    size="sm"
-    onPress={onRetry}
-    style={styles.selfStart}
-  />
-);
+export const RetryButton = ({ onRetry }: { onRetry: () => void }) => {
+  const { t } = useTranslation('app');
+  return (
+    <Button
+      label={t('common.tryAgain')}
+      variant="outline"
+      size="sm"
+      onPress={onRetry}
+      style={styles.selfStart}
+    />
+  );
+};
 
 type RemoteStateViewProps<T> = {
   state: RemoteState<T>;
@@ -66,17 +72,19 @@ export const RemoteStateView = <T,>({
   children,
 }: RemoteStateViewProps<T>) => {
   const theme = useTheme();
+  const { t: tCommon } = useTranslation('common');
+  const { t: tApp } = useTranslation('app');
 
   switch (state.status) {
     case 'loading':
-      return <LoadingMessage label="Loading from the LMS…" />;
+      return <LoadingMessage label={tCommon('common.loading')} />;
     case 'signed-out':
       return (
         <View style={styles.centered}>
           <EmptyState
-            icon={<Icon name="lock" size={30} tintColor={theme.mutedForeground} />}
-            title="You are signed out"
-            description="Sign in to see your learning."
+            icon={<Icon name="lock" size={40} tintColor={theme.mutedForeground} />}
+            title={tApp('session.signedOutTitle')}
+            description={tApp('session.signedOutHome')}
           />
           <SignInLink />
         </View>
@@ -85,17 +93,17 @@ export const RemoteStateView = <T,>({
       return (
         <View style={styles.centered}>
           <EmptyState
-            icon={<Icon name="timer" size={30} tintColor={theme.mutedForeground} />}
-            title="Your session expired"
-            description="Sign in again to continue where you left off."
+            icon={<Icon name="timer" size={40} tintColor={theme.mutedForeground} />}
+            title={tApp('session.expiredTitle')}
+            description={tApp('session.expiredSignInAgain')}
           />
-          <SignInLink label="Sign in again" />
+          <SignInLink />
         </View>
       );
     case 'empty':
       return <EmptyState title={emptyMessage} />;
     case 'error':
-      return <ErrorState message={state.message} onRetry={onRetry} />;
+      return <ErrorState title={tCommon('common.error')} message={state.message} onRetry={onRetry} />;
     case 'ready':
       return <>{children(state.data)}</>;
   }
@@ -107,7 +115,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     borderRadius: radii.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
   },
   centered: {
     alignItems: 'center',

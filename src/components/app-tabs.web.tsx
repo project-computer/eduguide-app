@@ -12,22 +12,24 @@ import { Pressable, View, StyleSheet } from 'react-native';
 
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/i18n';
 
 import { ExternalLink } from './external-link';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
 const AppTabs = () => {
+  const { t } = useTranslation('common');
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="home" href="/" asChild>
-            <TabButton>Home</TabButton>
+            <TabButton>{t('navigation.home')}</TabButton>
           </TabTrigger>
-          <TabTrigger name="explore" href="/explore" asChild>
-            <TabButton>Library</TabButton>
+          <TabTrigger name="profile" href="/profile" asChild>
+            <TabButton>{t('navigation.profile')}</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>

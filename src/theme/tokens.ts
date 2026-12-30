@@ -6,14 +6,16 @@
  * so scripts/convert-oklch.mjs converts each value. Each token below keeps the
  * reference custom property it maps to in a comment.
  *
- * Fonts: the reference uses LINE Seed Sans (EN + TH). The public fonts repo
- * (github.com/clickCA/fonts) only ships WOFF/WOFF2 files for LINE Seed, and
- * React Native cannot load WOFF on native platforms, so the app keeps the
- * platform font stack (see Fonts in src/constants/theme.ts).
+ * Fonts: the reference uses LINE Seed Sans (EN + TH) from the public fonts repo
+ * (github.com/clickCA/fonts), which only ships WOFF/WOFF2. The app ships the
+ * same faces converted to TTF (assets/fonts) and loads them via expo-font; see
+ * src/theme/fonts.ts.
  *
  * This module is pure TypeScript (no react-native import) so token logic can
  * be unit tested with node:test.
  */
+
+import { fontFamilies } from './fonts';
 
 export type ColorScheme = 'light' | 'dark';
 
@@ -70,6 +72,8 @@ export type ThemeColors = {
   accentRedSoft: string; // --accent-red-light (10% alpha)
   accentPurple: string; // --accent-purple
   accentPurpleSoft: string; // --accent-purple-light (10% alpha)
+  accentOrange: string; // --accent-orange -> --chart-4
+  accentOrangeSoft: string; // --accent-orange-light (10% alpha)
   accentYellow: string; // --accent-yellow
   accentYellowSoft: string; // --accent-yellow-light (10% alpha)
   accentTeal: string; // --accent-teal
@@ -89,6 +93,47 @@ export type ThemeColors = {
   info: string;
   infoForeground: string;
   infoSoft: string;
+
+  // --- app-specific tokens (reference --nav-*, --app, --soft, --line, ...) ---
+  nav: string; // --nav
+  navForeground: string; // --nav-foreground
+  navBorder: string; // --nav-border
+  navHover: string; // --nav-hover
+  navActive: string; // --nav-active
+  navActiveForeground: string; // --nav-active-foreground
+  navScrim: string; // --nav-scrim
+  app: string; // --app
+  soft: string; // --soft
+  line: string; // --line
+  lineStrong: string; // --line-strong
+  tint: string; // --tint
+  tintBorder: string; // --tint-border
+  done: string; // --done
+  doneBorder: string; // --done-border
+  doneForeground: string; // --done-foreground
+  locked: string; // --locked
+  lockedForeground: string; // --locked-foreground
+  star: string; // --star
+  starBorder: string; // --star-border
+  starForeground: string; // --star-foreground
+  starStrong: string; // --star-strong
+  starIcon: string; // --star-icon
+  starIconLine: string; // --star-icon-line
+  clip: string; // --clip
+  wrong: string; // --wrong
+  wrongBorder: string; // --wrong-border
+  wrongForeground: string; // --wrong-foreground
+  solved: string; // --solved
+  retry: string; // --retry
+  retryBorder: string; // --retry-border
+  retryForeground: string; // --retry-foreground
+  retryStrong: string; // --retry-strong
+  viewed: string; // --viewed
+  viewedBorder: string; // --viewed-border
+  questionAnswered: string; // --question-answered
+  questionAnsweredForeground: string; // --question-answered-foreground
+  questionSkipped: string; // --question-skipped
+  questionSkippedForeground: string; // --question-skipped-foreground
 
   // --- overlays ---
   overlay: string; // --shadow-overlay
@@ -151,6 +196,8 @@ export const lightColors: ThemeColors = {
   accentRedSoft: 'rgba(231, 0, 11, 0.1)', // --accent-red-light: 10%
   accentPurple: '#193CB8', // --accent-purple -> --chart-5
   accentPurpleSoft: 'rgba(25, 60, 184, 0.1)', // --accent-purple-light: 10%
+  accentOrange: '#1447E6', // --accent-orange -> --chart-4
+  accentOrangeSoft: 'rgba(20, 71, 230, 0.1)', // --accent-orange-light: 10%
   accentYellow: '#D69E2E', // literal --accent-yellow
   accentYellowSoft: 'rgba(214, 158, 46, 0.1)', // --accent-yellow-light: 10%
   accentTeal: '#319795', // literal --accent-teal
@@ -169,6 +216,46 @@ export const lightColors: ThemeColors = {
   info: '#1447E6', // --primary
   infoForeground: '#EFF6FF', // --primary-foreground
   infoSoft: 'rgba(20, 71, 230, 0.09)', // --accent-blue-light
+
+  nav: '#FFFFFF', // --nav -> --background
+  navForeground: '#737373', // --nav-foreground -> --muted-foreground
+  navBorder: '#E5E5E5', // --nav-border -> --border
+  navHover: '#F5F5F5', // --nav-hover -> --muted
+  navActive: '#E8EDFD', // --nav-active: color-mix(primary 10%, background)
+  navActiveForeground: '#1447E6', // --nav-active-foreground -> --primary
+  navScrim: 'rgba(10, 10, 10, 0.2)', // --nav-scrim: foreground 20%
+  app: '#F6F7F9', // literal --app
+  soft: '#4B5563', // literal --soft
+  line: '#E5E7EB', // literal --line
+  lineStrong: '#D1D5DB', // literal --line-strong
+  tint: '#EEF3FE', // literal --tint
+  tintBorder: '#C7D6FB', // literal --tint-border
+  done: '#F0FBF4', // literal --done
+  doneBorder: '#B7E6C6', // literal --done-border
+  doneForeground: '#15803D', // literal --done-foreground
+  locked: '#F3F4F6', // literal --locked
+  lockedForeground: '#6B7280', // literal --locked-foreground
+  star: '#FFFBEB', // literal --star
+  starBorder: '#FBE3A1', // literal --star-border
+  starForeground: '#6B5A1E', // literal --star-foreground
+  starStrong: '#8A6A00', // literal --star-strong
+  starIcon: '#EAB308', // literal --star-icon
+  starIconLine: '#CA8A04', // literal --star-icon-line
+  clip: '#0B1220', // literal --clip
+  wrong: '#FEF2F2', // literal --wrong
+  wrongBorder: '#FECACA', // literal --wrong-border
+  wrongForeground: '#B91C1C', // literal --wrong-foreground
+  solved: '#16A34A', // literal --solved
+  retry: '#FFF7E6', // literal --retry
+  retryBorder: '#FCD9A0', // literal --retry-border
+  retryForeground: '#92400E', // literal --retry-foreground
+  retryStrong: '#B45309', // literal --retry-strong
+  viewed: '#DCFCE7', // literal --viewed
+  viewedBorder: '#86EFAC', // literal --viewed-border
+  questionAnswered: '#3C83F6', // hsl(217 91% 60%)
+  questionAnsweredForeground: '#FFFFFF', // -> --background
+  questionSkipped: '#F9CC21', // oklch(0.86 0.17 92)
+  questionSkippedForeground: '#0A0A0A', // -> --foreground
 
   overlay: 'rgba(0, 0, 0, 0.4)', // --shadow-overlay (0.3, raised for RN legibility)
   shadow: '#000000',
@@ -230,6 +317,8 @@ export const darkColors: ThemeColors = {
   accentRedSoft: 'rgba(255, 100, 103, 0.1)', // --accent-red-light: 10%
   accentPurple: '#193CB8', // --accent-purple -> --chart-5
   accentPurpleSoft: 'rgba(25, 60, 184, 0.1)', // --accent-purple-light: 10%
+  accentOrange: '#1447E6', // --accent-orange -> --chart-4
+  accentOrangeSoft: 'rgba(20, 71, 230, 0.1)', // --accent-orange-light: 10%
   accentYellow: '#D69E2E', // literal --accent-yellow
   accentYellowSoft: 'rgba(214, 158, 46, 0.1)', // --accent-yellow-light: 10%
   accentTeal: '#319795', // literal --accent-teal
@@ -248,6 +337,48 @@ export const darkColors: ThemeColors = {
   info: '#93C5FD', // --selected-foreground (dark)
   infoForeground: '#0A0A0A',
   infoSoft: 'rgba(147, 197, 253, 0.12)',
+
+  // The reference only overrides shadcn tokens in `.dark`; the --nav-* aliases
+  // follow those tokens, while the literal app tokens keep their :root value.
+  nav: '#0A0A0A', // --nav -> --background (dark)
+  navForeground: '#A1A1A1', // --nav-foreground -> --muted-foreground (dark)
+  navBorder: 'rgba(255, 255, 255, 0.1)', // --nav-border -> --border (dark)
+  navHover: '#262626', // --nav-hover -> --muted (dark)
+  navActive: '#0C0F1B', // color-mix(primary 10%, background) (dark)
+  navActiveForeground: '#193CB8', // -> --primary (dark)
+  navScrim: 'rgba(250, 250, 250, 0.2)', // foreground 20% (dark)
+  app: '#F6F7F9', // literal --app (not overridden in .dark)
+  soft: '#4B5563', // literal --soft
+  line: '#E5E7EB', // literal --line
+  lineStrong: '#D1D5DB', // literal --line-strong
+  tint: '#EEF3FE', // literal --tint
+  tintBorder: '#C7D6FB', // literal --tint-border
+  done: '#F0FBF4', // literal --done
+  doneBorder: '#B7E6C6', // literal --done-border
+  doneForeground: '#15803D', // literal --done-foreground
+  locked: '#F3F4F6', // literal --locked
+  lockedForeground: '#6B7280', // literal --locked-foreground
+  star: '#FFFBEB', // literal --star
+  starBorder: '#FBE3A1', // literal --star-border
+  starForeground: '#6B5A1E', // literal --star-foreground
+  starStrong: '#8A6A00', // literal --star-strong
+  starIcon: '#EAB308', // literal --star-icon
+  starIconLine: '#CA8A04', // literal --star-icon-line
+  clip: '#0B1220', // literal --clip
+  wrong: '#FEF2F2', // literal --wrong
+  wrongBorder: '#FECACA', // literal --wrong-border
+  wrongForeground: '#B91C1C', // literal --wrong-foreground
+  solved: '#16A34A', // literal --solved
+  retry: '#FFF7E6', // literal --retry
+  retryBorder: '#FCD9A0', // literal --retry-border
+  retryForeground: '#92400E', // literal --retry-foreground
+  retryStrong: '#B45309', // literal --retry-strong
+  viewed: '#DCFCE7', // literal --viewed
+  viewedBorder: '#86EFAC', // literal --viewed-border
+  questionAnswered: '#3C83F6', // hsl(217 91% 60%) (literal)
+  questionAnsweredForeground: '#0A0A0A', // -> --background (dark)
+  questionSkipped: '#F9CC21', // oklch(0.86 0.17 92) (literal)
+  questionSkippedForeground: '#FAFAFA', // -> --foreground (dark)
 
   overlay: 'rgba(0, 0, 0, 0.6)', // --shadow-overlay raised for dark surfaces
   shadow: '#000000',
@@ -284,31 +415,35 @@ export type FontWeight =
 export type TypeToken = {
   fontSize: number;
   lineHeight: number;
-  fontWeight: FontWeight;
+  /** LINE Seed Sans face carrying the reference's Tailwind font weight. */
+  fontFamily: string;
   letterSpacing?: number;
 };
 
+// Weights map to distinct LINE Seed Sans faces (400/500 -> Regular,
+// 600/700 -> Bold, 800 -> ExtraBold, 900 -> Heavy), so styles select the
+// family directly instead of relying on synthetic bolding.
 export const typography = {
   /** Hero / page titles: text-3xl (30px) on tablet, text-2xl (24px) compact. */
-  display: { fontSize: 30, lineHeight: 38, fontWeight: '700', letterSpacing: -0.6 },
+  display: { fontSize: 30, lineHeight: 38, fontFamily: fontFamilies.bold, letterSpacing: -0.6 },
   /** Page title on compact screens: text-2xl. */
-  title: { fontSize: 24, lineHeight: 32, fontWeight: '700', letterSpacing: -0.4 },
+  title: { fontSize: 24, lineHeight: 32, fontFamily: fontFamilies.bold, letterSpacing: -0.4 },
   /** Card titles / section headings: text-xl. */
-  heading: { fontSize: 20, lineHeight: 28, fontWeight: '700', letterSpacing: -0.2 },
+  heading: { fontSize: 20, lineHeight: 28, fontFamily: fontFamilies.bold, letterSpacing: -0.2 },
   /** Empty-state / dialog title: text-lg. */
-  subheading: { fontSize: 18, lineHeight: 26, fontWeight: '600' },
+  subheading: { fontSize: 18, lineHeight: 26, fontFamily: fontFamilies.bold },
   /** Default copy: text-base. */
-  body: { fontSize: 16, lineHeight: 24, fontWeight: '400' },
+  body: { fontSize: 16, lineHeight: 24, fontFamily: fontFamilies.regular },
   /** Emphasised copy and input text: text-base medium. */
-  bodyMedium: { fontSize: 16, lineHeight: 24, fontWeight: '500' },
+  bodyMedium: { fontSize: 16, lineHeight: 24, fontFamily: fontFamilies.regular },
   /** UI labels and buttons: text-sm. */
-  label: { fontSize: 14, lineHeight: 20, fontWeight: '500' },
+  label: { fontSize: 14, lineHeight: 20, fontFamily: fontFamilies.regular },
   /** Strong labels: text-sm bold. */
-  labelStrong: { fontSize: 14, lineHeight: 20, fontWeight: '700' },
+  labelStrong: { fontSize: 14, lineHeight: 20, fontFamily: fontFamilies.bold },
   /** Metadata: text-xs. */
-  caption: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
+  caption: { fontSize: 12, lineHeight: 16, fontFamily: fontFamilies.regular },
   /** Overlines / category labels: 10px, letter-spaced. */
-  overline: { fontSize: 10, lineHeight: 14, fontWeight: '500', letterSpacing: 0.4 },
+  overline: { fontSize: 10, lineHeight: 14, fontFamily: fontFamilies.regular, letterSpacing: 0.4 },
 } satisfies Record<string, TypeToken>;
 
 export type TypeVariant = keyof typeof typography;

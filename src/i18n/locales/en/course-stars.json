@@ -1,0 +1,30 @@
+{
+  "CourseStars": {
+    "title": "Star Questions",
+    "subtitle": "Correct answers leave the pool",
+    "mainPool": "Main pool",
+    "mainPoolHint": "Must get it down to 0",
+    "pendingPool": "Pending",
+    "pendingPoolHint": "Got it right last time · review again anytime",
+    "ctaHeadline": "{{count}} item(s) left to review",
+    "ctaBody": "Get it right = it leaves the main pool · the list below is sorted by most missed",
+    "ctaButton": "Start clearing",
+    "breakdownTitle": "Where they come from",
+    "breakdownTf": "True / False quizzes",
+    "breakdownPostExam": "Post-lesson exams",
+    "breakdownHomeworkQuiz": "Homework + sub-quizzes",
+    "breakdownCount": "{{count}} item(s)",
+    "listTitle": "Items to review",
+    "listSubtitle": "Sorted by most missed",
+    "listEmpty": "No items to review",
+    "tfBadge": "T/F",
+    "postExamBadge": "Post-lesson",
+    "homeworkQuizBadge": "Homework/quiz",
+    "tfMeta": "Wrong {{missed}} time(s) · {{efficiency}}% efficiency",
+    "examMeta": "Wrong {{missed}} question(s) · attempt {{attempt}}",
+    "empty": {
+      "title": "No star questions yet",
+      "body": "Answer everything correctly and nothing enters the pool · great job!"
+    }
+  }
+}

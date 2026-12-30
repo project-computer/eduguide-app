@@ -1,0 +1,57 @@
+{
+  "Dashboard": {
+    "title": "แดชบอร์ดการเรียน",
+    "subtitle": "ความคืบหน้า",
+    "overview": {
+      "title": "ภาพรวมคอร์ส",
+      "completion": "ความคืบหน้า",
+      "timeSpent": "เวลาเรียนรวม",
+      "lastAccessed": "เข้าเรียนล่าสุด",
+      "completed": "จบคอร์สแล้ว",
+      "today": "วันนี้",
+      "yesterday": "เมื่อวาน",
+      "daysAgo": "{{count}} วันที่แล้ว"
+    },
+    "classPerformance": {
+      "title": "เปรียบเทียบกับห้อง",
+      "yourScore": "คะแนนของคุณ",
+      "classMean": "ค่าเฉลี่ยห้อง",
+      "stdDev": "ส่วนเบี่ยงเบน",
+      "percentile": "เปอร์เซ็นไทล์",
+      "attempts": "{{count}} ครั้ง",
+      "noData": "ยังไม่มีข้อมูลสอบ ทำสอบเพื่อดูสถิติเปรียบเทียบ",
+      "legendTop": "25% แรก",
+      "legendMid": "50-75%",
+      "legendLow": "25-50%"
+    },
+    "exams": {
+      "title": "ประวัติการสอบ",
+      "attemptN": "ครั้งที่ {{n}}",
+      "best": "ดีที่สุด",
+      "correct": "ถูก",
+      "empty": "ยังไม่มีการสอบ"
+    },
+    "tfQuizzes": {
+      "title": "แบบทดสอบ ถูก/ผิด",
+      "efficiency": "ประสิทธิภาพ",
+      "attempts": "{{count}} ครั้ง",
+      "correctRatio": "ถูก {{correct}} จาก {{total}}",
+      "questionsTried": "{{count}} ข้อที่ทำ",
+      "quiz": "ชุด",
+      "quizzes": "ชุด",
+      "empty": "ยังไม่มีแบบทดสอบในคอร์สนี้",
+      "emptyHint": "เรียนบทเรียนเพื่อปลดล็อกแบบทดสอบ"
+    },
+    "content": {
+      "title": "ความคืบหน้าเนื้อหา",
+      "completed": "{{done}}/{{total}} ทำเสร็จ",
+      "lesson": "บทเรียน",
+      "quiz": "แบบทดสอบ",
+      "content": "เนื้อหา",
+      "empty": "ยังไม่มีการติดตามเนื้อหา"
+    },
+    "loading": "กำลังโหลดแดชบอร์ด...",
+    "error": "โหลดข้อมูลไม่สำเร็จ: {{message}}",
+    "noData": "ยังไม่มีข้อมูล"
+  }
+}

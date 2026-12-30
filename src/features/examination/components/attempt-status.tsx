@@ -8,16 +8,11 @@ import { StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Badge, Card, Icon } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/i18n';
 import { radii, spacing } from '@/theme';
 
 import type { AnswerSaveState } from '../types';
 import type { RemainingDescription } from '../timer';
-
-const SAVE_STATE_LABEL: Record<AnswerSaveState, string> = {
-  pending: 'Saving…',
-  saved: 'Saved',
-  failed: 'Not saved',
-};
 
 const SAVE_STATE_VARIANT: Record<AnswerSaveState, 'warning' | 'success' | 'destructive'> = {
   pending: 'warning',
@@ -25,9 +20,16 @@ const SAVE_STATE_VARIANT: Record<AnswerSaveState, 'warning' | 'success' | 'destr
   failed: 'destructive',
 };
 
-export const SaveStateBadge = ({ state }: { state: AnswerSaveState }) => (
-  <Badge variant={SAVE_STATE_VARIANT[state]}>{SAVE_STATE_LABEL[state]}</Badge>
-);
+export const SaveStateBadge = ({ state }: { state: AnswerSaveState }) => {
+  const { t } = useTranslation('app');
+  const label =
+    state === 'pending'
+      ? t('exam.saving')
+      : state === 'saved'
+        ? t('exam.saved')
+        : t('exam.notSaved');
+  return <Badge variant={SAVE_STATE_VARIANT[state]}>{label}</Badge>;
+};
 
 type AttemptTimerProps = {
   remaining: RemainingDescription | null;
@@ -36,6 +38,7 @@ type AttemptTimerProps = {
 
 export const AttemptTimer = ({ remaining, connectionLost }: AttemptTimerProps) => {
   const theme = useTheme();
+  const { t } = useTranslation('app');
   const expired = remaining?.expired ?? false;
   const fraction = remaining?.fraction ?? 0;
 
@@ -46,10 +49,10 @@ export const AttemptTimer = ({ remaining, connectionLost }: AttemptTimerProps) =
           {remaining === null ? '--:--' : remaining.label}
         </ThemedText>
         <ThemedText type="caption" themeColor="mutedForeground">
-          time left (server)
+          {t('exam.timeLeft')}
         </ThemedText>
       </View>
-      <View style={[styles.track, { backgroundColor: theme.chartTrack }]}>
+      <View style={[styles.track, { backgroundColor: theme.secondary }]}>
         <View
           style={[
             styles.fill,
@@ -61,10 +64,10 @@ export const AttemptTimer = ({ remaining, connectionLost }: AttemptTimerProps) =
         />
       </View>
       {connectionLost ? (
-        <View style={[styles.warning, { backgroundColor: theme.warningSoft }]}>
-          <Icon name="error" size={16} tintColor={theme.warning} />
-          <ThemedText type="caption" style={{ color: theme.warning }}>
-            Connection interrupted. The timer keeps running on the server.
+        <View style={[styles.warning, { backgroundColor: theme.retry }]}>
+          <Icon name="error" size={16} tintColor={theme.retryForeground} />
+          <ThemedText type="caption" style={{ color: theme.retryForeground, flex: 1 }}>
+            {t('exam.connectionLost')}
           </ThemedText>
         </View>
       ) : null}

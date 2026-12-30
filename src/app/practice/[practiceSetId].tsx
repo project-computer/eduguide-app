@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -25,6 +25,7 @@ import { PracticeQuestionCard } from '@/features/practice/components/practice-qu
 import { PracticeResultView } from '@/features/practice/components/practice-result-view';
 import { usePracticeAttempt, usePracticeSet } from '@/features/practice/hooks';
 import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/i18n';
 import { spacing } from '@/theme';
 
 const PagerButton = ({
@@ -54,11 +55,13 @@ const PracticeAttemptScreen = () => {
   const [index, setIndex] = useState(0);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const theme = useTheme();
+  const { t } = useTranslation('app');
+  const { t: tCommon } = useTranslation('common');
 
   if (sessionState.status === 'loading') {
     return (
       <Screen>
-        <Spinner label="Restoring your session…" />
+        <Spinner label={t('session.restoring')} />
       </Screen>
     );
   }
@@ -68,11 +71,11 @@ const PracticeAttemptScreen = () => {
       <Screen>
         <Card style={styles.noticeCard}>
           <EmptyState
-            icon={<Icon name="lock" size={30} tintColor={theme.mutedForeground} />}
-            title={sessionState.expired ? 'Your session expired' : 'You are signed out'}
-            description="Sign in to continue this practice attempt."
+            icon={<Icon name="lock" size={40} tintColor={theme.mutedForeground} />}
+            title={sessionState.expired ? t('session.expiredTitle') : t('session.signedOutTitle')}
+            description={t('practice.signedOut')}
           />
-          <SignInLink label={sessionState.expired ? 'Sign in again' : 'Sign in'} />
+          <SignInLink label={sessionState.expired ? t('session.expiredSignInAgain') : tCommon('auth.login')} />
         </Card>
       </Screen>
     );
@@ -81,7 +84,7 @@ const PracticeAttemptScreen = () => {
   if (sessionState.status === 'error') {
     return (
       <Screen>
-        <ErrorState title="Could not restore your session" message={sessionState.message} />
+        <ErrorState title={t('session.restoreErrorTitle')} message={sessionState.message} />
       </Screen>
     );
   }
@@ -91,16 +94,16 @@ const PracticeAttemptScreen = () => {
       <RemoteStateView
         state={practiceSet.state}
         onRetry={practiceSet.reload}
-        emptyMessage="This practice set has no questions yet.">
+        emptyMessage={t('practice.emptySet')}>
         {(set) => {
           if (attempt.loading) {
-            return <Spinner label="Opening your practice attempt…" />;
+            return <Spinner label={t('practice.opening')} />;
           }
 
           if (attempt.loadError !== null) {
             return (
               <View style={styles.stack}>
-                <StatusMessage title="Could not open this attempt" detail={attempt.loadError} />
+                <StatusMessage title={t('practice.openErrorTitle')} detail={attempt.loadError} />
                 <RetryButton onRetry={attempt.reload} />
               </View>
             );
@@ -111,7 +114,7 @@ const PracticeAttemptScreen = () => {
           }
 
           if (attempt.state.status === 'not-started' || set.questions.length === 0) {
-            return <Spinner label="Preparing your questions…" />;
+            return <Spinner label={t('practice.preparing')} />;
           }
 
           const currentIndex = Math.min(index, set.questions.length - 1);
@@ -130,11 +133,16 @@ const PracticeAttemptScreen = () => {
                 <ThemedText type="title">{set.title}</ThemedText>
                 <View style={styles.metaRow}>
                   <Badge variant="secondary">
-                    Question {currentIndex + 1} of {set.questions.length}
+                    {t('practice.questionProgress', {
+                      current: currentIndex + 1,
+                      total: set.questions.length,
+                    })}
                   </Badge>
-                  <Badge variant="success">{counts.saved} saved</Badge>
+                  <Badge variant="success">{t('practice.saved', { n: counts.saved })}</Badge>
                   {counts.failed > 0 ? (
-                    <Badge variant="destructive">{counts.failed} not saved</Badge>
+                    <Badge variant="destructive">
+                      {t('practice.notSaved', { n: counts.failed })}
+                    </Badge>
                   ) : null}
                 </View>
               </View>
@@ -158,23 +166,23 @@ const PracticeAttemptScreen = () => {
 
               <View style={styles.pager}>
                 <PagerButton
-                  label="Previous"
+                  label={tCommon('common.back')}
                   disabled={currentIndex === 0 || submitting}
                   onPress={() => setIndex(Math.max(0, currentIndex - 1))}
                 />
                 <PagerButton
-                  label="Next"
+                  label={tCommon('common.next')}
                   disabled={currentIndex >= set.questions.length - 1 || submitting}
                   onPress={() => setIndex(Math.min(set.questions.length - 1, currentIndex + 1))}
                 />
               </View>
 
               {attempt.state.error === null ? null : (
-                <StatusMessage title="Could not submit the attempt" detail={attempt.state.error} />
+                <StatusMessage title={t('practice.submitErrorTitle')} detail={attempt.state.error} />
               )}
 
               <Button
-                label={submitting ? 'Submitting…' : 'Finish attempt'}
+                label={submitting ? t('practice.submitting') : t('practice.finish')}
                 loading={submitting}
                 disabled={!submittable || submitting}
                 fullWidth
@@ -184,9 +192,7 @@ const PracticeAttemptScreen = () => {
 
               {!submittable && !submitting ? (
                 <ThemedText type="caption" themeColor="mutedForeground">
-                  {counts.failed > 0
-                    ? 'Some answers are not saved. Try them again before finishing.'
-                    : 'Answers are still saving. You can finish once every answer is saved.'}
+                  {counts.failed > 0 ? t('practice.failedHint') : t('practice.savingHint')}
                 </ThemedText>
               ) : null}
             </View>

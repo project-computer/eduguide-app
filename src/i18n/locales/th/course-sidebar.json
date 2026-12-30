@@ -1,0 +1,7 @@
+{
+  "CourseSidebar": {
+    "completed": "เรียนจบ",
+    "totalProgress": "{{value}}% เรียนจบ",
+    "moduleProgress": "{{completed}} / {{total}}"
+  }
+}

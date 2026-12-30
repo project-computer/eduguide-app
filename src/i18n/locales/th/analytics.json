@@ -1,0 +1,96 @@
+{
+  "page": {
+    "title": "การวิเคราะห์สำหรับผู้สอน",
+    "courseOverview": "ภาพรวมคอร์ส",
+    "charts": "กราฟ",
+    "quickStats": "สถิติด่วน",
+    "studentProgress": "ความคืบหน้าของนักเรียน",
+    "emptyState": "ยังไม่มีข้อมูลการลงทะเบียนของนักเรียน นักเรียนจะปรากฏที่นี่เมื่อลงทะเบียนเรียนในคอร์สของคุณ",
+    "downloadCsv": "ดาวน์โหลด CSV"
+  },
+  "table": {
+    "headers": {
+      "studentName": "ชื่อนักเรียน",
+      "course": "คอร์ส",
+      "completion": "ความคืบหน้า (%)",
+      "status": "สถานะ",
+      "lastAccessed": "เข้าใช้ล่าสุด"
+    },
+    "status": {
+      "NOT_STARTED": "ยังไม่เริ่ม",
+      "IN_PROGRESS": "กำลังเรียน",
+      "COMPLETED": "เรียนจบแล้ว"
+    }
+  },
+  "stats": {
+    "totalCourses": "คอร์สทั้งหมด",
+    "enrolledStudents": "นักเรียนที่ลงทะเบียน",
+    "avgCompletion": "ความคืบหน้าเฉลี่ย",
+    "totalStudents": "นักเรียนทั้งหมด",
+    "averageScore": "คะแนนเฉลี่ย",
+    "completionRate": "อัตราการเรียนจบ",
+    "activeCourses": "คอร์สที่กำลังดำเนินการ"
+  },
+  "charts": {
+    "viewMode": {
+      "distribution": "การกระจาย",
+      "byCourse": "ตามคอร์ส"
+    },
+    "statusFilter": {
+      "ALL": "ทั้งหมด",
+      "COMPLETED": "เรียนจบแล้ว",
+      "IN_PROGRESS": "กำลังเรียน",
+      "NOT_STARTED": "ยังไม่เริ่ม"
+    },
+    "distribution": {
+      "title": "การกระจายความคืบหน้า",
+      "totalStudents": "{{count}} นักเรียนทั้งหมด"
+    },
+    "course": {
+      "title": "เปรียบเทียบคอร์ส",
+      "subtitle": "จำนวนนักเรียนที่ลงทะเบียนและความคืบหน้าเฉลี่ย",
+      "enrolled": "ลงทะเบียน",
+      "avgCompletion": "ความคืบหน้าเฉลี่ย",
+      "enrolledValue": "{{count}} นักเรียน",
+      "completionValue": "{{value}}%"
+    }
+  },
+  "accessDenied": "คุณไม่มีสิทธิ์ดูหน้าการวิเคราะห์ หน้านี้เปิดให้เฉพาะผู้สอนและผู้ดูแลระบบเท่านั้น",
+  "quizAttemptAnalyzer": {
+    "title": "การวิเคราะห์การทำแบบทดสอบ",
+    "loadError": "โหลดข้อมูลการวิเคราะห์ไม่สำเร็จ: {{message}}",
+    "emptyState": "ไม่มีข้อมูลการวิเคราะห์",
+    "stats": {
+      "totalAttempts": "จำนวนครั้งที่ทำ",
+      "firstAttempt": "ครั้งแรก",
+      "improvement": "พัฒนาการ",
+      "percentile": "เปอร์เซ็นไทล์"
+    },
+    "scoreTrajectory": {
+      "title": "แนวโน้มคะแนน",
+      "xAxis": "ครั้งที่",
+      "yAxis": "คะแนน (%)",
+      "tooltip": "คะแนน"
+    },
+    "timeDistribution": {
+      "title": "การกระจายเวลา (วินาทีต่อข้อ)",
+      "buckets": {
+        "fast": "น้อยกว่า 30 วิ",
+        "medium": "30-60 วิ",
+        "slow": "60-90 วิ",
+        "slower": "90-120 วิ",
+        "slowest": "มากกว่า 120 วิ"
+      },
+      "tooltipLabel": "จำนวนข้อ"
+    },
+    "weakTopics": {
+      "title": "หัวข้อที่ควรทบทวน",
+      "attempts": "{{count}} ครั้ง"
+    },
+    "missedQuestions": {
+      "title": "คำถามที่พลาดบ่อย",
+      "lastAttempted": "ทำล่าสุดเมื่อ {{date}}",
+      "missedCount": "{{count}} ครั้ง"
+    }
+  }
+}

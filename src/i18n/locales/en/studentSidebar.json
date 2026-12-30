@@ -1,0 +1,16 @@
+{
+  "sidebarTitle": "Learning Hub",
+  "sidebarSubtitle": "Pick where to continue",
+  "dashboard": "Dashboard",
+  "profile": "Profile",
+  "yourCourses": "Courses",
+  "exam": "Mixed Exams",
+  "mockExam": "Mock Exam",
+  "starredQuestions": "Starred Questions",
+  "comingSoon": "Coming Soon",
+  "logout": "Log out",
+  "logoutConfirmTitle": "Confirm logout",
+  "logoutConfirmDescription": "Are you sure you want to log out?",
+  "cancel": "Cancel",
+  "confirm": "Log out"
+}

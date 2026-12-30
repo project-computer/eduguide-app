@@ -1,0 +1,29 @@
+{
+  "Homework": {
+    "title": "การบ้าน",
+    "subtitle": "เช็คลิสต์รายข้อ — ทำโจทย์ใน PDF แล้วแตะสถานะทีละข้อ",
+    "selectSetTitle": "เลือกชุดการบ้าน",
+    "selectSetSubtitle": "เลือกชุดที่จะทำ แล้วติดตามความคืบหน้ารายข้อ",
+    "statusSelf": "ทำได้เอง",
+    "statusSolution": "ดูเฉลย",
+    "statusWritten": "เขียนได้แล้ว",
+    "statusTodo": "ยังไม่ได้ทำ",
+    "roundsLabel": "เสร็จใน {{rounds}} รอบ",
+    "writeFromMemory": "เขียนจากความจำก่อนกดเสร็จ",
+    "questionLabel": "ข้อ {{number}}",
+    "currentHint": "กำลังทำ — ลองทำเองก่อน",
+    "pdfOpen": "เปิด PDF",
+    "pdfHint": "เปิด PDF ค้างไว้ข้างหนึ่ง แล้วแตะสถานะทางนี้",
+    "pdfPlaceholder": "ไฟล์การบ้านแสดงในหน้าเนื้อหา",
+    "pdfFileName": "ไฟล์การบ้าน",
+    "progressLabel": "{{done}} / {{total}}",
+    "progressCaption": "ความคืบหน้า",
+    "summary": "ทำได้เอง {{self}} · ดูเฉลย {{solution}}",
+    "solutionLink": "ดูคลิปเฉลย",
+    "questionsCount": "{{count}} ข้อ",
+    "complete": "เสร็จครบทุกข้อแล้ว ยอดเยี่ยมมาก!",
+    "deviceNote": "บันทึกสถานะในเครื่องนี้เท่านั้น — ไม่ได้ซิงค์กับเซิร์ฟเวอร์",
+    "emptyTitle": "ยังไม่มีชุดการบ้าน",
+    "emptyDesc": "ชุดการบ้านจะแสดงที่นี่เมื่อถูกเพิ่มในบทเรียน"
+  }
+}

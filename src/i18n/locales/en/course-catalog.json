@@ -1,0 +1,11 @@
+{
+  "title": "Course Catalog",
+  "intro": "Browse public courses and enroll in one to start learning.",
+  "failed": "Failed to load courses: {{message}}",
+  "empty": "No public courses",
+  "emptyBody": "There are no public courses available at the moment.",
+  "noDescription": "No description.",
+  "view": "View",
+  "enroll": "Enroll",
+  "courseNotFound": "Course not found."
+}

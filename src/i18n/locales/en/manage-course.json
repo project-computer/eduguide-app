@@ -1,0 +1,39 @@
+{
+  "ManageCoursePage": {
+    "title": "Courses",
+    "description": "Create and manage courses in your school",
+    "createNewCourse": "Create New Course"
+  },
+  "ManageCourseTable": {
+    "filter": "filter",
+    "filterCondition": "Filter Conditions",
+    "minSales": "Minimum Sales",
+    "maxSales": "Maximum Sales",
+    "minEnrolls": "Minimum Enrolls",
+    "maxEnrolls": "Maximum Enrolls",
+    "search": "Search For Courses...",
+    "searchFocus": "press ENTER to search",
+    "createNewCourse": "Create New Course",
+    "directoryOrder": "Directory Order",
+    "ASC": "ASC",
+    "DESC": "DESC",
+    "thumbnail": "Thumbnail",
+    "name": "Name",
+    "author": "Author",
+    "creationDate": "Creation Date",
+    "sales": "Sales",
+    "enrolls": "Enrolls",
+    "status": "Status",
+    "statusShowAll": "Show All",
+    "statusPublishedOnly": "Published Only",
+    "statusDraftOnly": "Draft Only",
+    "published": "published",
+    "draft": "draft",
+    "action": "",
+    "resultPerPage": "Results Per Page",
+    "page": "Page",
+    "of": "Of",
+    "ResultNotFound": "Result Not Found",
+    "please": "Please recheck your spelling or filter conditions"
+  }
+}

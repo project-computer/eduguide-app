@@ -1,0 +1,44 @@
+{
+  "ExamHistory": {
+    "examNumber": "Exam #{{number}}",
+    "retakeAll": "Retake All",
+    "examDate": "Exam Date",
+    "grade": "Grade",
+    "score": "Score",
+    "correctAnswers": "Correct Answers",
+    "examResults": "Exam Results",
+    "questionNumber": "Question #",
+    "chapter": "Chapter",
+    "status": "Status",
+    "addToFavorite": "Add to Favorite",
+    "correct": "Correct",
+    "incorrect": "Incorrect",
+    "retake": "Retake",
+    "consult": "Consult Senior",
+    "retakeFavorites": "Retake Wrong Questions",
+    "goToMiniExams": "Go to Mini Exams",
+    "questionResults": "Question Results",
+    "recommendations": {
+      "mixedExam": {
+        "perfect": "Excellent! You got a perfect score! This is a reward for your practice. Don't forget to come back and retake the combined exam!",
+        "notPerfect": "You haven't achieved a perfect score yet. We recommend practicing the failed chapters again for fluency. If you encounter the same problems frequently, consider consulting with seniors."
+      },
+      "regular": {
+        "perfect": "Excellent! You got a perfect score! This is a reward for your practice. Don't forget to come back and review this lesson!",
+        "good": "Recommendation: If you want to improve, you should retake only the questions you got wrong",
+        "needsWork": {
+          "prefix": "Recommendation: ",
+          "case1": "It seems you haven't watched all the lecture videos. We recommend completing them before retaking the exam.",
+          "case2": "We found that you've completed all the content, but you're not yet fluent in mini-exams. We recommend practicing all mini-exam sets before retaking.",
+          "case3": "You might need consultation from seniors. We recommend discussing your exam problems with them."
+        }
+      }
+    },
+    "actions": {
+      "consultSenior": "Consult Senior",
+      "retakeAll": "Retake All",
+      "goToMiniExams": "Go to Mini Exams",
+      "retakeWrong": "Retake Wrong Questions"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "courseCompletion": {
+    "title": "Completed Content (by term)",
+    "progress": "Progress",
+    "courses": "{{count}} courses"
+  },
+  "userProfile": {
+    "joined": "Joined us on {{date}}",
+    "updated": "Last account update {{date}}",
+    "ready": "Ready to learn",
+    "editButton": "Edit Profile"
+  },
+  "editProfile": {
+    "title": "Edit Profile",
+    "nameLabel": "Name",
+    "emailLabel": "Email",
+    "save": "Save Changes",
+    "cancel": "Cancel",
+    "success": "Profile updated successfully",
+    "error": "Failed to update profile"
+  },
+  "achievements": {
+    "title": "Achievements",
+    "subtitle": "Collect achievements by completing each category",
+    "completed": "{{count}}/{{total}} missions completed",
+    "learned": "Completed {{completed}}/{{total}} courses",
+    "remaining": "{{remaining}} more courses needed",
+    "unlocked": "Unlocked!"
+  },
+  "learningProgress": {
+    "title": "Learning Progress",
+    "totalCourses": "Total Chapters",
+    "inProgress": "In Progress",
+    "completed": "Completed",
+    "overallProgress": "Overall Progress",
+    "activeCourses": "Active Chapters",
+    "noCourses": "No courses found",
+    "contactSupport": "If you think you've enrolled, please {contact}",
+    "contactLink": "contact support",
+    "allCoursesButton": "All Chapters",
+    "noActiveCourses": "You have no active chapter at the moment."
+  }
+}

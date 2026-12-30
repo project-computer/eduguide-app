@@ -1,0 +1,43 @@
+{
+  "courseCompletion": {
+    "title": "เนื้อหาที่เรียนจบแล้ว (แบ่งตามเทอม)",
+    "progress": "ความคืบหน้า",
+    "courses": "{{count}} บทเรียน"
+  },
+  "userProfile": {
+    "joined": "เข้าร่วมกับเราเมื่อ {{date}}",
+    "updated": "อัปเดตบัญชีครั้งล่าสุด {{date}}",
+    "ready": "พร้อมสำหรับการเรียนรู้",
+    "editButton": "แก้ไขโปรไฟล์"
+  },
+  "editProfile": {
+    "title": "แก้ไขโปรไฟล์",
+    "nameLabel": "ชื่อ",
+    "emailLabel": "อีเมล",
+    "save": "บันทึกการเปลี่ยนแปลง",
+    "cancel": "ยกเลิก",
+    "success": "อัปเดตโปรไฟล์สำเร็จ",
+    "error": "ไม่สามารถอัปเดตโปรไฟล์ได้"
+  },
+  "achievements": {
+    "title": "ความสำเร็จ",
+    "subtitle": "สะสมความสำเร็จด้วยการเรียนให้จบแต่ละหมวดหมู่",
+    "completed": "{{count}}/{{total}} ภารกิจสำเร็จ",
+    "learned": "เรียนจบ {{completed}}/{{total}} บทเรียน",
+    "remaining": "ต้องการอีก {{remaining}} บทเรียน",
+    "unlocked": "ปลดล็อกแล้ว!"
+  },
+  "learningProgress": {
+    "title": "ความคืบหน้าในการเรียน",
+    "totalCourses": "บทเรียนทั้งหมด",
+    "inProgress": "กำลังเรียน",
+    "completed": "เรียนจบ",
+    "overallProgress": "ความคืบหน้าทั้งหมด",
+    "activeCourses": "บทเรียนที่กำลังเรียน",
+    "noCourses": "ไม่พบบทเรียนของคุณ",
+    "contactSupport": "หากคุณคิดว่าได้สมัครเรียนไปแล้ว โปรด {contact}",
+    "contactLink": "แจ้งเจ้าหน้าที่",
+    "allCoursesButton": "บทเรียนทั้งหมด",
+    "noActiveCourses": "คุณยังไม่มีบทเรียนที่กำลังเรียนอยู่"
+  }
+}

@@ -91,4 +91,48 @@ describe('theme tokens', () => {
     assert.ok(shadows.sm.elevation < shadows.md.elevation);
     assert.ok(shadows.md.elevation < shadows.lg.elevation);
   });
+
+  it('exposes the app-specific tokens from globals.css in both themes', () => {
+    for (const colors of [lightColors, darkColors]) {
+      for (const token of [
+        'nav',
+        'navForeground',
+        'navBorder',
+        'navActive',
+        'app',
+        'soft',
+        'line',
+        'lineStrong',
+        'tint',
+        'tintBorder',
+        'done',
+        'doneBorder',
+        'doneForeground',
+        'locked',
+        'lockedForeground',
+        'star',
+        'starBorder',
+        'wrong',
+        'retry',
+        'viewed',
+        'questionAnswered',
+        'questionSkipped',
+      ] as const) {
+        assert.match(colors[token], COLOR_PATTERN, `${token} should be a color`);
+      }
+    }
+    // --nav aliases --background; the .dark block overrides it.
+    assert.equal(lightColors.nav, lightColors.background);
+    assert.equal(darkColors.nav, darkColors.background);
+  });
+
+  it('binds every typography token to a LINE Seed Sans face', () => {
+    for (const [name, token] of Object.entries(typography)) {
+      assert.match(
+        token.fontFamily,
+        /^LineSeedSans-(Thin|Regular|Bold|ExtraBold|Heavy)$/,
+        `${name} should use LINE Seed Sans`,
+      );
+    }
+  });
 });

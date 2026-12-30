@@ -1,0 +1,23 @@
+{
+  "share": {
+    "copied": "Link copied",
+    "failed": "Could not share the link. Copy it from the address bar instead."
+  },
+  "installHint": {
+    "title": "Add Enhance to your Home Screen",
+    "description": "Open it full screen like an app, with no browser bars covering your writing space.",
+    "step1": "Tap the Share button (square with an up arrow) in Safari's top bar",
+    "step2": "Scroll down and tap \"Add to Home Screen\"",
+    "step3": "Tap \"Add\", then open Enhance from its Home Screen icon",
+    "dismiss": "Close, don't show again"
+  },
+  "file": {
+    "sendToGoodNotes": "Send to GoodNotes",
+    "preparing": "Preparing file…",
+    "tapAgain": "File ready — tap again to send",
+    "tapToOpen": "Tap again to open the file",
+    "pdfHint": "To send it to Goodnotes: Share → Options → PDF",
+    "downloadFailed": "Could not download the file. Try again.",
+    "openBlocked": "Full-screen mode cannot open the file outside the app right now. Use \"Send to GoodNotes\" or open the site in Safari."
+  }
+}

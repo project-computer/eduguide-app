@@ -46,14 +46,12 @@ export type LearningAdapter = {
 };
 
 export type LearningAdapterOptions = {
-  /** Injectable clock so token expiry can be asserted in tests. */
-  now?: () => number;
   /** Safety valve for a pagination cursor that never ends. */
   maxCoursePages?: number;
 };
 
 const ENDPOINTS = {
-  signIn: '/auth/sign-in',
+  signIn: '/auth/login',
   courses: '/courses',
   course: (courseId: string) => `/courses/${encodeURIComponent(courseId)}`,
   lessons: (courseId: string) => `/courses/${encodeURIComponent(courseId)}/lessons`,
@@ -65,8 +63,9 @@ const DEFAULT_MAX_COURSE_PAGES = 20;
 
 const toUser = (payload: UserPayload): User => ({
   id: payload.id,
-  name: payload.display_name,
+  name: payload.name,
   email: payload.email,
+  ...(payload.role === undefined ? {} : { role: payload.role }),
 });
 
 const toCourse = (payload: CoursePayload): Course => ({
@@ -103,22 +102,27 @@ const toMaterial = (payload: MaterialPayload): LessonMaterial => ({
   text: payload.text ?? null,
 });
 
-const toSession = (payload: SignInPayload, now: number): Session => ({
-  token: payload.access_token,
+const toExpiryIso = (value: number | string): string => {
+  if (typeof value === 'string') return new Date(Date.parse(value)).toISOString();
+  return new Date(value < 1_000_000_000_000 ? value * 1000 : value).toISOString();
+};
+
+const toSession = (payload: SignInPayload): Session => ({
+  token: payload.accessToken,
   user: toUser(payload.user),
-  expiresAt: new Date(now + payload.expires_in * 1000).toISOString(),
+  expiresAt: toExpiryIso(payload.expiresAt),
 });
 
 export const createLearningAdapter = (
   client: ApiClient,
-  { now = Date.now, maxCoursePages = DEFAULT_MAX_COURSE_PAGES }: LearningAdapterOptions = {},
+  { maxCoursePages = DEFAULT_MAX_COURSE_PAGES }: LearningAdapterOptions = {},
 ): LearningAdapter => {
   const signIn = async (credentials: Credentials): Promise<Session> => {
     const payload = parsePayload(
       signInPayloadSchema,
       await client.request(ENDPOINTS.signIn, { method: 'POST', body: credentials }),
     );
-    return toSession(payload, now());
+    return toSession(payload);
   };
 
   const fetchCourses = async (token: string): Promise<Course[]> => {

@@ -27,13 +27,14 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      "./plugins/withAndroidCmake",
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#FFFFFF",
+          "image": "./assets/images/logo-enhance.png",
+          "imageWidth": 200
         }
       ],
       [
@@ -48,7 +49,19 @@
         }
       ],
       "expo-secure-store",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/LineSeedSans-Thin.ttf",
+            "./assets/fonts/LineSeedSans-Regular.ttf",
+            "./assets/fonts/LineSeedSans-Bold.ttf",
+            "./assets/fonts/LineSeedSans-ExtraBold.ttf",
+            "./assets/fonts/LineSeedSans-Heavy.ttf"
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

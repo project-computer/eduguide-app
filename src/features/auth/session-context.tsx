@@ -31,6 +31,8 @@ export type SessionContextValue = {
   signIn: (credentials: Credentials) => Promise<void>;
   signOut: () => Promise<void>;
   expireSession: () => Promise<void>;
+  /** Merge updated profile fields into the stored session user. */
+  updateUser: (patch: { name?: string; email?: string }) => Promise<void>;
 };
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -98,6 +100,20 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
     setState({ status: 'signed-out', expired: true });
   }, []);
 
+  const updateUser = useCallback(
+    async (patch: { name?: string; email?: string }): Promise<void> => {
+      if (state.status !== 'ready') return;
+      const next: Session = {
+        ...state.session,
+        user: { ...state.session.user, ...patch },
+      };
+      setState({ status: 'ready', session: next });
+      // Persisting is best-effort; the in-memory session is already updated.
+      await saveSession(next).catch(() => undefined);
+    },
+    [state],
+  );
+
   const value = useMemo<SessionContextValue>(
     () => ({
       state,
@@ -105,8 +121,9 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
       signIn,
       signOut,
       expireSession,
+      updateUser,
     }),
-    [state, signIn, signOut, expireSession],
+    [state, signIn, signOut, expireSession, updateUser],
   );
 
   return <SessionContext value={value}>{children}</SessionContext>;

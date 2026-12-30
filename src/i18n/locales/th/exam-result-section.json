@@ -1,0 +1,66 @@
+{
+  "ExamResultSection": {
+    "title": "ผลการทดสอบของคุณ",
+    "overallPerformance": "ผลการทำข้อสอบ",
+    "timeUsed": "เวลาที่ใช้",
+    "averageSpeed": "ความเร็วเฉลี่ย",
+    "minutes": "นาที",
+    "secondsPerQuestion": "วินาที/ข้อ",
+    "praise": {
+      "perfect": "ได้คะแนนเต็ม",
+      "almostPerfect": "เกือบได้คะแนนเต็ม",
+      "good": "ทำคะแนนได้ดี",
+      "fair": "ทำคะแนนได้พอใช้",
+      "needsImprovement": "ต้องปรับปรุง"
+    },
+    "timePerformance": {
+      "excellent": "ทำเวลาได้ดีมาก",
+      "good": "ทำเวลาได้ดี",
+      "appropriate": "ใช้เวลาได้เหมาะสม",
+      "slow": "ใช้เวลาค่อนข้างมาก"
+    },
+    "insights": {
+      "goodScoreFastTime": "คุณทำได้ดี อย่าลืมทบทวนเนื้อหาอย่างสม่ำเสมอ",
+      "goodScoreSlowTime": "คุณทำได้ดี แต่สามารถฝึกฝนให้ทำเวลาได้เร็วขึ้น",
+      "poorScoreFastTime": "คุณอาจส่งเร็วเกินไป ลองตรวจทานคำตอบให้รอบคอบ",
+      "poorScoreSlowTime": "คุณอาจยังไม่คล่อง ควรฝึกฝนเพิ่มเติม"
+    },
+    "loadingResults": "กำลังโหลดผลการสอบ...",
+    "resultNotFound": "ไม่พบผลการสอบ",
+    "buttons": {
+      "viewAnswers": "ดูเฉลยข้อสอบ",
+      "finish": "เสร็จสิ้น",
+      "retryExam": "สอบอีกครั้ง",
+      "nextContent": "ถัดไป",
+      "viewHistory": "ดูประวัติ",
+      "goBack": "กลับ"
+    },
+    "uploadedFile": {
+      "title": "ไฟล์ที่คุณอัปโหลด",
+      "openFile": "เปิดไฟล์",
+      "opening": "กำลังเปิด..."
+    },
+    "selfComparison": {
+      "title": "เทียบกับตัวเอง",
+      "subtitle": "ด้วยตัวเลขของคุณเอง บนโจทย์ข้อเดียวกัน",
+      "attemptsCount": "รวม {{count}} รอบ",
+      "faster": "เร็วขึ้น {{factor}} เท่า",
+      "notFasterYet": "ยังไม่เร็วขึ้น",
+      "scoreUp": "คะแนนดีขึ้น {{delta}} คะแนน",
+      "scoreDown": "คะแนนลด {{delta}} คะแนน",
+      "scoreSteady": "คะแนนคงที่",
+      "noData": "ยังไม่มีข้อมูลเปรียบเทียบ",
+      "noDataHint": "ทำบล็อกนี้อีกครั้งเพื่อเริ่มเห็นแนวโน้มของคุณ",
+      "scoreTrend": "คะแนนต่อรอบ",
+      "timeTrend": "เวลาต่อรอบ",
+      "attempt": "รอบ",
+      "correctLabel": "ทำถูก",
+      "totalTimeLabel": "เวลารวม"
+    },
+    "attachWorksheet": {
+      "cta": "แนบที่ทดของบล็อกนี้",
+      "ctaHint": "ถ่ายรูปหรือเลือกไฟล์ก็ได้ · อัปโหลดครั้งเดียวต่อบล็อก",
+      "go": "ไปแนบไฟล์"
+    }
+  }
+}

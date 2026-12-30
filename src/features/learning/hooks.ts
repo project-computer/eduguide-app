@@ -5,7 +5,7 @@
  * empty, error or ready. Stale data is dropped as soon as a new request starts.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useSession } from '@/features/auth/session-context';
 
@@ -42,6 +42,10 @@ export const useRemote = <T,>(
   const token = session?.token ?? null;
   const [state, setState] = useState<RemoteState<T>>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  // Callers often pass an inline predicate; keep the latest one in a ref so a
+  // new function identity never re-triggers the request (which would loop).
+  const isEmptyRef = useRef(isEmpty);
+  isEmptyRef.current = isEmpty;
 
   useEffect(() => {
     let cancelled = false;
@@ -57,7 +61,7 @@ export const useRemote = <T,>(
     load(token)
       .then((data) => {
         if (cancelled) return;
-        setState(isEmpty?.(data) ? { status: 'empty' } : { status: 'ready', data });
+        setState(isEmptyRef.current?.(data) ? { status: 'empty' } : { status: 'ready', data });
       })
       .catch((error: unknown) => {
         if (cancelled) return;
@@ -73,7 +77,7 @@ export const useRemote = <T,>(
     return () => {
       cancelled = true;
     };
-  }, [token, attempt, expireSession, isEmpty, load]);
+  }, [token, attempt, expireSession, load]);
 
   const reload = useCallback(() => setAttempt((value) => value + 1), []);
 

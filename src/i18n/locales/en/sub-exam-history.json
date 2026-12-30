@@ -1,0 +1,11 @@
+{
+  "title": "Homework History",
+  "loading": "Loading…",
+  "noDetails": "No question details.",
+  "empty": "No attempts yet.",
+  "correct": "{{correct}}/{{total}} correct",
+  "grade": "Grade: {{level}}",
+  "best": "Best",
+  "expand": "Expand details",
+  "collapse": "Collapse details"
+}

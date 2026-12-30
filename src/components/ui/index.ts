@@ -14,5 +14,6 @@ export { Icon, type IconName, type IconProps } from './icon';
 export { Input, type InputProps } from './input';
 export { Label, type LabelProps } from './label';
 export { PageHeader, type PageHeaderProps } from './page-header';
+export { ProgressBar, type ProgressBarProps } from './progress-bar';
 export { Screen, type ScreenProps } from './screen';
 export { Spinner, type SpinnerProps } from './spinner';

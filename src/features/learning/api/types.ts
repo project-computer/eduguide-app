@@ -10,6 +10,8 @@ export type User = {
   id: string;
   name: string;
   email: string;
+  /** LMS role (`STUDENT`, `INSTRUCTOR`, `ADMIN`) when the server includes it. */
+  role?: string;
 };
 
 export type Credentials = {

@@ -1,0 +1,21 @@
+{
+  "badge": "{{name}} · solution {{n}}",
+  "badgeList": "{{name}} · solutions",
+  "pick": "Choose a question",
+  "pickHint": "Try it yourself first, then open its solution.",
+  "noClip": "No clip for this question yet",
+  "answer": "Right answer {{right}}",
+  "mine": "You chose {{mine}} · right answer {{right}}",
+  "unanswered": "Not answered · right answer {{right}}",
+  "toResult": "Back to the result",
+  "previous": "Solution {{n}}",
+  "next": "Solution {{n}}",
+  "set": "Solutions of this set",
+  "count": "{{viewed}} of {{total}} seen",
+  "viewed": "Seen",
+  "now": "Open now",
+  "fileHint": "The whole set in one file",
+  "question": "Question {{n}}",
+  "none": "No solutions for this set yet",
+  "loadFailed": "Could not load the solutions. Open this page again."
+}

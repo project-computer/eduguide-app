@@ -1,0 +1,14 @@
+{
+  "FileUploadCard": {
+    "title": "Exam Completed",
+    "subtitle": "Please upload .pdf file to view your exam score",
+    "dragAndDrop": "Drag and drop here or",
+    "clickToUpload": "click to select file",
+    "supportedFiles": "Supports PDF files only",
+    "uploadComplete": "Upload completed",
+    "previewFile": "Preview file",
+    "viewResults": "View exam results!",
+    "uploadIssue": "If you encounter upload issues, please contact us",
+    "contactSupport": "Click here to report issues to our staff"
+  }
+}

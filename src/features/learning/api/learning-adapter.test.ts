@@ -33,11 +33,9 @@ const createTestAdapter = (routes: Record<string, Route>, options: LearningAdapt
 };
 
 test('signIn maps the LMS payload to a session', async () => {
-  const now = Date.UTC(2026, 0, 1, 12, 0, 0);
-  const { adapter } = createTestAdapter(
-    { [`${BASE_URL}/auth/sign-in`]: { body: signInFixture } },
-    { now: () => now },
-  );
+  const { adapter } = createTestAdapter({
+    [`${BASE_URL}/auth/login`]: { body: signInFixture },
+  });
 
   const session = await adapter.signIn({
     email: 'sam.student@example.test',
@@ -49,8 +47,9 @@ test('signIn maps the LMS payload to a session', async () => {
     id: 'user_synthetic_1',
     name: 'Sam Student',
     email: 'sam.student@example.test',
+    role: 'STUDENT',
   });
-  assert.equal(session.expiresAt, new Date(now + 3600 * 1000).toISOString());
+  assert.equal(session.expiresAt, new Date(1767272400 * 1000).toISOString());
 });
 
 test('fetchCourses follows the pagination cursor and de-duplicates courses', async () => {

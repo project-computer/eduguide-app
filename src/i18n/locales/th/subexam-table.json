@@ -1,0 +1,27 @@
+{
+  "title": "สอบย่อย",
+  "menuTitle": "สอบย่อย",
+  "intro": "ทำตามลำดับชุด",
+  "empty": "ยังไม่มีสอบย่อย",
+  "searchPlaceholder": "ค้นหาแนวโจทย์",
+  "table": {
+    "header": {
+      "examSet": "ชุดข้อสอบ",
+      "topics": "แนวโจทย์",
+      "highestScore": "คะแนนสูงสุด",
+      "actions": "ดำเนินการ"
+    }
+  },
+  "buttons": {
+    "showLess": "แสดงน้อยลง",
+    "showMore": "เพิ่มเติม",
+    "upload": "อัปโหลดไฟล์",
+    "retake": "สอบใหม่",
+    "start": "เริ่มสอบ"
+  },
+  "status": {
+    "noScore": "ยังไม่มีคะแนน",
+    "uploadWarning": "คุณยังไม่ได้อัปโหลดไฟล์จากครั้งก่อน",
+    "noResults": "ไม่พบแนวโจทย์ที่ค้นหา"
+  }
+}

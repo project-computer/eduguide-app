@@ -2,13 +2,14 @@ import { useState, type ComponentProps } from 'react';
 import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
-import { layout, radii, spacing, typography } from '@/theme';
+import { radii, spacing, typography } from '@/theme';
 
 export type InputProps = TextInputProps & {
   ref?: ComponentProps<typeof TextInput>['ref'];
   invalid?: boolean;
 };
 
+/** Mirrors the web client's shadcn input: h-10 rounded-md border-input text-base. */
 export const Input = ({ style, ref, invalid = false, onFocus, onBlur, ...rest }: InputProps) => {
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
@@ -46,11 +47,10 @@ const styles = StyleSheet.create({
   input: {
     borderWidth: 1,
     borderRadius: radii.md,
-    minHeight: layout.minTouchTarget,
+    minHeight: 44,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-    fontSize: typography.body.fontSize,
-    lineHeight: typography.body.lineHeight,
+    paddingVertical: 10,
+    ...typography.body,
   },
   multiline: {
     minHeight: 88,

@@ -1,0 +1,57 @@
+{
+  "Dashboard": {
+    "title": "Learning Dashboard",
+    "subtitle": "Your Progress",
+    "overview": {
+      "title": "Course Overview",
+      "completion": "Completion",
+      "timeSpent": "Time Spent",
+      "lastAccessed": "Last Accessed",
+      "completed": "Course completed",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "daysAgo": "{{count}} days ago"
+    },
+    "classPerformance": {
+      "title": "Class Performance",
+      "yourScore": "Your Score",
+      "classMean": "Class Mean",
+      "stdDev": "Std Dev",
+      "percentile": "Percentile",
+      "attempts": "{{count}} attempts",
+      "noData": "No exam data yet. Complete some exams to see class statistics.",
+      "legendTop": "Top 25%",
+      "legendMid": "50-75%",
+      "legendLow": "25-50%"
+    },
+    "exams": {
+      "title": "Exam Attempts",
+      "attemptN": "Attempt {{n}}",
+      "best": "Best",
+      "correct": "correct",
+      "empty": "No exam attempts yet"
+    },
+    "tfQuizzes": {
+      "title": "True / False Quizzes",
+      "efficiency": "Efficiency",
+      "attempts": "{{count}} attempts",
+      "correctRatio": "{{correct}} of {{total}} correct",
+      "questionsTried": "{{count}} questions tried",
+      "quiz": "quiz",
+      "quizzes": "quizzes",
+      "empty": "No true/false quizzes in this course yet",
+      "emptyHint": "Complete lessons to unlock quizzes"
+    },
+    "content": {
+      "title": "Content Progress",
+      "completed": "{{done}}/{{total}} completed",
+      "lesson": "Lesson",
+      "quiz": "Quiz",
+      "content": "Content",
+      "empty": "No content progress tracked yet"
+    },
+    "loading": "Loading dashboard...",
+    "error": "Failed to load dashboard: {{message}}",
+    "noData": "No data available"
+  }
+}

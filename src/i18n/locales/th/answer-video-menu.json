@@ -1,0 +1,15 @@
+{
+  "answerVideoCard": {
+    "answerVideo": "คลิปเฉลย ข้อ",
+    "questionNumber": "ข้อที่ {{number}}",
+    "problemType": "แนวโจทย์"
+  },
+  "answerVideoTable": {
+    "title": "รวมคลิปเฉลยการบ้าน",
+    "searchPlaceholder": "ค้นหาเลขข้อหรือแนวโจทย์",
+    "loading": "กำลังโหลดข้อมูลวิดีโอ...",
+    "noResults": "ไม่พบวิดีโอเฉลยที่ค้นหา",
+    "noResult": "ไม่พบไฟล์วิดีโอ โปรดติดต่อเจ้าหน้าที่",
+    "answerVideoLabel": "คลิปเฉลยข้อที่ {{number}}"
+  }
+}

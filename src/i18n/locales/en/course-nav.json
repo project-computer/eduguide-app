@@ -1,0 +1,8 @@
+{
+  "CourseNav": {
+    "learn": "Learn",
+    "stars": "Star items",
+    "comingSoon": "Coming soon",
+    "starsReady": "{{count}} ready"
+  }
+}

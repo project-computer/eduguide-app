@@ -19,13 +19,14 @@ export type EmptyStateProps = {
   };
 };
 
+/** Mirrors the web client's EmptyState (shared/ui/EmptyState.tsx). */
 export const EmptyState = ({ icon, title, description, action }: EmptyStateProps) => {
   const theme = useTheme();
 
   return (
     <View style={styles.container}>
       <View style={[styles.iconCircle, { backgroundColor: theme.muted }]}>
-        {icon ?? <Icon name="inbox" size={32} tintColor={theme.mutedForeground} />}
+        {icon ?? <Icon name="inbox" size={40} tintColor={theme.mutedForeground} />}
       </View>
       <ThemedText type="subheading" style={styles.centered}>
         {title}
@@ -53,23 +54,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.xxl,
     paddingVertical: spacing.giant,
-    gap: spacing.sm,
   },
   iconCircle: {
-    width: 64,
-    height: 64,
+    width: 72,
+    height: 72,
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.xs,
+    marginBottom: spacing.lg,
   },
   centered: {
     textAlign: 'center',
   },
   description: {
     maxWidth: 360,
+    marginTop: spacing.xs,
   },
   action: {
-    marginTop: spacing.md,
+    marginTop: spacing.lg,
   },
 });
