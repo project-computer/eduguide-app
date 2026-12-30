@@ -14,6 +14,8 @@
     },
     "android": {
       "package": "com.clickca.eduguide",
+      "allowBackup": false,
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -43,7 +45,8 @@
             "compileSdkVersion": 37,
             "targetSdkVersion": 36,
             "buildToolsVersion": "37.0.0",
-            "ndkVersion": "27.1.12297006"
+            "ndkVersion": "27.1.12297006",
+            "usesCleartextTraffic": false
           }
         }
       ],

@@ -20,6 +20,8 @@ import { describeError } from '@/features/learning/api/client';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { radii, spacing, type ThemeColors } from '@/theme';
+import { openExternalUrl } from '@/utils/open-external';
+import { toSafeExternalUrl } from '@/utils/url';
 
 import { requireExamApi } from '../api';
 import { ExamAuthBoundary } from '../components/exam-auth-boundary';
@@ -173,7 +175,9 @@ const ExamResultView = ({
     setFileError(null);
     try {
       const { downloadUrl } = await requireExamApi().requestDownloadURL(token, attemptId);
-      await Linking.openURL(downloadUrl);
+      const safeUrl = toSafeExternalUrl(downloadUrl);
+      if (safeUrl === null) throw new Error('Invalid download URL');
+      await Linking.openURL(safeUrl);
     } catch (error) {
       setFileError(`${t('result.fileOpenFailed')}: ${describeError(error)}`);
     } finally {
@@ -182,7 +186,7 @@ const ExamResultView = ({
   };
 
   const openExternal = (url: string): void => {
-    void Linking.openURL(url).catch(() => undefined);
+    openExternalUrl(url);
   };
 
   return (

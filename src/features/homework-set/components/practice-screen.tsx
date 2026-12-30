@@ -2,7 +2,6 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
-  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -17,6 +16,7 @@ import { useRemote } from '@/features/learning/hooks';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { radii, spacing } from '@/theme';
+import { openExternalUrl } from '@/utils/open-external';
 
 import { checkAnswer, fetchChunk, fetchSet, openSolution } from '../api';
 import { span, setNames, type Translate } from '../names';
@@ -154,9 +154,7 @@ const StatusBox = ({
   );
 };
 
-const openUrl = (url: string): void => {
-  void Linking.openURL(url.trim()).catch(() => undefined);
-};
+const openUrl = (url: string): void => openExternalUrl(url);
 
 const SolutionContent = ({
   question,

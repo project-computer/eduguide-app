@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useCallback, useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Badge, Button, Card, Screen, Spinner } from '@/components/ui';
@@ -88,9 +88,9 @@ const ResultLoader = ({
   );
 };
 
-const openUrl = (url: string): void => {
-  void Linking.openURL(url.trim()).catch(() => undefined);
-};
+import { openExternalUrl } from '@/utils/open-external';
+
+const openUrl = (url: string): void => openExternalUrl(url);
 
 const SolutionLinks = ({ solution }: { solution: Solution }) => {
   const { t } = useTranslation('homeworkSet');

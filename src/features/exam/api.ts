@@ -455,14 +455,14 @@ export const createExamApi = (
 
   const startExam = async (token: string, quizId: string): Promise<StartExamResponse> => {
     const attempt = withClockOffset(
-      parsePayload(startExamSchema, await post(`/exams/${quizId}/start`, token)),
+      parsePayload(startExamSchema, await post(`/exams/${encodeURIComponent(quizId)}/start`, token)),
       now(),
     );
     return withUnsavedAnswers(attempt, options.unsaved);
   };
 
   const getActiveExam = async (token: string, quizId: string): Promise<StartExamResponse | null> => {
-    const raw = await get(`/exams/${quizId}/active`, token);
+    const raw = await get(`/exams/${encodeURIComponent(quizId)}/active`, token);
     if (typeof raw !== 'object' || raw === null) return null;
     const attemptId = (raw as Record<string, unknown>).attemptId;
     if (typeof attemptId !== 'string' || attemptId.length === 0) return null;
@@ -475,44 +475,44 @@ export const createExamApi = (
     getActiveExam,
 
     saveExamAnswers: async (token, attemptId, answers) => {
-      await put(`/exams/${attemptId}/answers`, token, { answers });
+      await put(`/exams/${encodeURIComponent(attemptId)}/answers`, token, { answers });
     },
 
     submitExam: async (token, attemptId, request) =>
-      parsePayload(submitExamSchema, await post(`/exams/${attemptId}/submit`, token, request)),
+      parsePayload(submitExamSchema, await post(`/exams/${encodeURIComponent(attemptId)}/submit`, token, request)),
 
     fetchExamHistory: async (token, quizId) =>
-      parsePayload(examHistorySchema, await get(`/exams/${quizId}/history`, token)),
+      parsePayload(examHistorySchema, await get(`/exams/${encodeURIComponent(quizId)}/history`, token)),
 
     fetchExamResult: async (token, attemptId) =>
-      parsePayload(examResultSchema, await get(`/exams/${attemptId}/result`, token)),
+      parsePayload(examResultSchema, await get(`/exams/${encodeURIComponent(attemptId)}/result`, token)),
 
     fetchQuizInfo: async (token, quizId) =>
-      parsePayload(quizInfoSchema, await get(`/exams/${quizId}/info`, token)),
+      parsePayload(quizInfoSchema, await get(`/exams/${encodeURIComponent(quizId)}/info`, token)),
 
     fetchAttemptReview: async (token, attemptId) =>
-      parsePayload(attemptReviewSchema, await get(`/attempts/${attemptId}/review`, token)),
+      parsePayload(attemptReviewSchema, await get(`/attempts/${encodeURIComponent(attemptId)}/review`, token)),
 
     fetchAttemptSolutions: async (token, attemptId) =>
-      parsePayload(attemptSolutionsSchema, await get(`/attempts/${attemptId}/solutions`, token)),
+      parsePayload(attemptSolutionsSchema, await get(`/attempts/${encodeURIComponent(attemptId)}/solutions`, token)),
 
     fetchHomeworkHistory: async (token, parentQuizId) =>
       parsePayload(
         homeworkHistorySchema,
-        await get(`/exams/${parentQuizId}/homework-history`, token),
+        await get(`/exams/${encodeURIComponent(parentQuizId)}/homework-history`, token),
       ),
 
     fetchSubExams: async (token, quizId) =>
-      parsePayload(subExamSchema, await get(`/exams/${quizId}/sub-exams`, token)),
+      parsePayload(subExamSchema, await get(`/exams/${encodeURIComponent(quizId)}/sub-exams`, token)),
 
     fetchHandwriting: async (token, attemptId) =>
       parsePayload(
         handwritingListSchema,
-        await get(`/exams/${attemptId}/handwriting`, token),
+        await get(`/exams/${encodeURIComponent(attemptId)}/handwriting`, token),
       ).items,
 
     saveHandwriting: async (token, attemptId, questionId, revision, document) => {
-      await put(`/exams/${attemptId}/handwriting/${questionId}`, token, { revision, document });
+      await put(`/exams/${encodeURIComponent(attemptId)}/handwriting/${encodeURIComponent(questionId)}`, token, { revision, document });
     },
 
     startMixedExam: async (token, request) =>
@@ -537,7 +537,7 @@ export const createExamApi = (
       ),
 
     toggleStarQuestion: async (token, questionId) =>
-      parsePayload(toggleStarSchema, await post(`/questions/${questionId}/star`, token)),
+      parsePayload(toggleStarSchema, await post(`/questions/${encodeURIComponent(questionId)}/star`, token)),
 
     fetchStarredQuestions: async (token) =>
       parsePayload(starredQuestionSchema, await get('/questions/starred', token)),
@@ -561,28 +561,28 @@ export const createExamApi = (
       parsePayload(savedMixedExamSchema, await get('/exams/saved-mixed', token)),
 
     deleteSavedMixedExam: async (token, savedId) =>
-      parsePayload(successSchema, await del(`/exams/saved-mixed/${savedId}`, token)),
+      parsePayload(successSchema, await del(`/exams/saved-mixed/${encodeURIComponent(savedId)}`, token)),
 
     startSavedMixedExam: async (token, savedId) =>
       withClockOffset(
-        parsePayload(startExamSchema, await post(`/exams/saved-mixed/${savedId}/start`, token)),
+        parsePayload(startExamSchema, await post(`/exams/saved-mixed/${encodeURIComponent(savedId)}/start`, token)),
         now(),
       ),
 
     requestUploadURL: async (token, attemptId, filename) =>
       parsePayload(
         presignedUploadSchema,
-        await get(`/exams/${attemptId}/upload-url?filename=${encodeURIComponent(filename)}`, token),
+        await get(`/exams/${encodeURIComponent(attemptId)}/upload-url?filename=${encodeURIComponent(filename)}`, token),
       ),
 
     confirmUpload: async (token, attemptId, fileKey, fileName) =>
       parsePayload(
         confirmUploadSchema,
-        await post(`/exams/${attemptId}/confirm-upload`, token, { fileKey, fileName }),
+        await post(`/exams/${encodeURIComponent(attemptId)}/confirm-upload`, token, { fileKey, fileName }),
       ),
 
     requestDownloadURL: async (token, attemptId) =>
-      parsePayload(downloadUrlSchema, await get(`/exams/${attemptId}/download`, token)),
+      parsePayload(downloadUrlSchema, await get(`/exams/${encodeURIComponent(attemptId)}/download`, token)),
 
     assessUnderstanding: async (token, request) => {
       await post('/understanding/assess', token, request);

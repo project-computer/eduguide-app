@@ -11,13 +11,12 @@
 
 import { createApiClient, type ApiClient } from '@/features/learning/api/client';
 import { getApiBaseUrl } from '@/features/learning/api/runtime';
+import { sanitizeServiceUrl } from '@/utils/url';
 
 import { createGraphQLClient, type GraphQLClient } from './graphql';
 
-export const getGraphQLUrl = (): string | null => {
-  const url = process.env.EXPO_PUBLIC_EDUGUIDE_GRAPHQL_URL;
-  return typeof url === 'string' && url.length > 0 ? url : null;
-};
+export const getGraphQLUrl = (): string | null =>
+  sanitizeServiceUrl(process.env.EXPO_PUBLIC_EDUGUIDE_GRAPHQL_URL);
 
 const requireBaseUrl = (): string => {
   const baseUrl = getApiBaseUrl();

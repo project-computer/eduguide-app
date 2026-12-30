@@ -1,9 +1,0 @@
-{
-  "title": "Notifications",
-  "markAll": "Mark all read",
-  "markOne": "Mark read",
-  "login": "Please log in to view notifications.",
-  "failed": "Failed to load: {{message}}",
-  "empty": "No notifications yet.",
-  "new": "New"
-}

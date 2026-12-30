@@ -6,13 +6,13 @@
  * app shows an error state instead of crashing at import time.
  */
 
+import { sanitizeServiceUrl } from '@/utils/url';
+
 import { createApiClient } from './client';
 import { createLearningAdapter, type LearningAdapter } from './learning-adapter';
 
-export const getApiBaseUrl = (): string | null => {
-  const baseUrl = process.env.EXPO_PUBLIC_EDUGUIDE_API_URL;
-  return typeof baseUrl === 'string' && baseUrl.length > 0 ? baseUrl : null;
-};
+export const getApiBaseUrl = (): string | null =>
+  sanitizeServiceUrl(process.env.EXPO_PUBLIC_EDUGUIDE_API_URL);
 
 export const getLearningAdapter = (): LearningAdapter | null => {
   const baseUrl = getApiBaseUrl();

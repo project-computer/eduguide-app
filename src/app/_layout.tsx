@@ -114,11 +114,6 @@ const RootNavigator = () => {
           name="exam/result/[attemptId]"
           options={{ title: t('headers.examResult') }}
         />
-        <Stack.Screen name="examination/[examinationId]" options={{ title: t('headers.examination') }} />
-        <Stack.Screen
-          name="examination/result/[attemptId]"
-          options={{ title: t('headers.attemptResult') }}
-        />
       </Stack>
     </SessionProvider>
   );

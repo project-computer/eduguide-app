@@ -1,7 +1,0 @@
-{
-  "CourseSidebar": {
-    "completed": "COMPLETED",
-    "totalProgress": "{{value}}% COMPLETED",
-    "moduleProgress": "{{completed}} / {{total}}"
-  }
-}

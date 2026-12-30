@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useCallback, useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Badge, Button, Card, EmptyState, Icon } from '@/components/ui';
@@ -10,12 +10,12 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { radii, spacing } from '@/theme';
 
+import { openExternalUrl } from '@/utils/open-external';
+
 import { fetchAttemptSolutions } from '../api';
 import type { HomeworkHistoryItem, SolutionItem } from '../types';
 
-const openUrl = (url: string): void => {
-  void Linking.openURL(url).catch(() => undefined);
-};
+const openUrl = (url: string): void => openExternalUrl(url);
 
 const SolutionCard = ({ item }: { item: SolutionItem }) => {
   const theme = useTheme();

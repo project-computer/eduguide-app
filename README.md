@@ -44,7 +44,9 @@ The student flows talk to the EduGuide LMS using public runtime configuration
 - `EXPO_PUBLIC_EDUGUIDE_GRAPHQL_URL` - GraphQL endpoint (courses, lessons,
   profile, notifications, assignments, search).
 
-Put them in `.env` or your shell before `pnpm exec expo start`.
+Put them in `.env` (gitignored) or your shell before `pnpm exec expo start`.
+Both values must be `https://` URLs in release builds; plain `http://` is only
+accepted for local development hosts (`localhost`, `127.0.0.1`, `10.0.2.2`).
 
 ### Design system and language
 
@@ -109,10 +111,21 @@ pnpm test:component        # jest-expo component tests
 
 `.github/workflows/mobile.yml` runs on a public repository:
 
-- **check** - `pnpm install --frozen-lockfile`, TypeScript, tests.
-- **android** - `expo prebuild`, Gradle `assembleDebug` and `assembleRelease`,
-  both APKs as artifacts and uploaded to the `mobile-latest` pre-release on
-  non-PR runs.
+- **check** - `pnpm install --frozen-lockfile`, TypeScript, unit and component
+  tests.
+- **e2e** - Playwright Chromium smoke test with a cached browser install.
+- **android** - `expo prebuild` and Gradle with Gradle build-cache. Pull
+  requests build the arm64 debug APK only; pushes to `main` and `v*` tags build
+  debug + release APKs for `arm64-v8a` and `armeabi-v7a`. APKs are uploaded as
+  workflow artifacts.
+- **publish** - on `main` and `v*` tags only, downloads the built APKs and
+  updates the `mobile-latest` pre-release. It is the only job with
+  `contents: write` and is serialized so publishes never cancel each other.
+
+Docs/markdown/e2e-only changes skip the workflow via `paths-ignore`. Set the
+repository variables `EXPO_PUBLIC_EDUGUIDE_API_URL` and
+`EXPO_PUBLIC_EDUGUIDE_GRAPHQL_URL` (Settings -> Secrets and variables ->
+Actions -> Variables) so CI-built APKs are pointed at the LMS.
 
 Public visibility exists so the CI minutes are free; publishing a build is not a
 promise of support.
@@ -124,7 +137,7 @@ src/app/        expo-router routes
 src/components/ shared UI
 src/constants/  theme and tokens
 src/database/   SQLite client, migrations and schema
-src/features/   feature modules (workspace repositories first)
+src/features/   feature modules (exam, drawing, homework, quiz, ...)
 src/utils/      shared helpers
 ```
 

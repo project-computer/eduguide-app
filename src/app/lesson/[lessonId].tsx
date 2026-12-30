@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
-import { Linking, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import {
@@ -19,9 +19,9 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { radii, spacing } from '@/theme';
 
-const openUrl = (url: string): void => {
-  void Linking.openURL(url);
-};
+import { openExternalUrl } from '@/utils/open-external';
+
+const openUrl = (url: string): void => openExternalUrl(url);
 
 const MediaCard = ({
   item,

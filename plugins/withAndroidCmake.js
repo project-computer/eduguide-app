@@ -22,10 +22,16 @@ const { withSettingsGradle } = require('@expo/config-plugins');
 const CMAKE_VERSION =
   process.env.MD_ANDROID_CMAKE_VERSION || (process.platform === 'win32' ? '3.31.6' : null);
 
+if (CMAKE_VERSION !== null && !/^\d+\.\d+\.\d+$/.test(CMAKE_VERSION)) {
+  throw new Error(`withAndroidCmake: invalid CMake version "${CMAKE_VERSION}"`);
+}
+
 const withAndroidCmake = (config) =>
   withSettingsGradle(config, (config) => {
     if (!CMAKE_VERSION) return config;
-    if (config.modResults.language !== 'groovy') return config;
+    if (config.modResults.language !== 'groovy') {
+      throw new Error('withAndroidCmake: expected a Groovy android/settings.gradle');
+    }
 
     if (!config.modResults.contents.includes("include ':app'")) {
       throw new Error("withAndroidCmake: could not find `include ':app'` in android/settings.gradle");
