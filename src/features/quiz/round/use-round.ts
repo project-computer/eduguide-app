@@ -108,6 +108,9 @@ export function useRound(quizId: string | undefined): UseRoundReturn {
 
   const restart = useCallback(() => {
     if (!quizId) return;
+    const current = roundRef.current;
+    const owner = authRef.current.studentId;
+    if (owner && current) forgetRound(owner, current);
     begin(newRound(quizId));
   }, [quizId, begin]);
 

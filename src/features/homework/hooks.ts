@@ -56,8 +56,10 @@ export function useHomeworkChecklist(
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const inFlight = useRef(0);
+  const editSeq = useRef<number[]>([]);
 
   useEffect(() => {
+    if (inFlight.current > 0) return;
     setItems(overlayServerItems(safeTotal, serverItems));
   }, [safeTotal, serverItems]);
 
@@ -67,7 +69,8 @@ export function useHomeworkChecklist(
       const currentItem = items[index];
       if (!currentItem) return;
       const effective = effectiveRounds(currentItem.rounds, status, rounds);
-      const previous = items;
+      const seq = (editSeq.current[index] ?? 0) + 1;
+      editSeq.current[index] = seq;
       const next = items.map((item) =>
         item.index === index ? { ...item, status, rounds: effective } : item,
       );
@@ -77,6 +80,7 @@ export function useHomeworkChecklist(
       setSaving(true);
       void saveHomeworkProgress(token, quizId, index, status, effective)
         .then((saved) => {
+          if (editSeq.current[index] !== seq) return;
           setItems((prev) =>
             prev.map((item) =>
               item.index === index
@@ -88,7 +92,10 @@ export function useHomeworkChecklist(
         .catch((error: unknown) => {
           if (isUnauthorizedError(error)) void expireSession();
           setSaveError(describeError(error));
-          setItems((prev) => (prev === next ? previous : prev));
+          if (editSeq.current[index] !== seq) return;
+          setItems((prev) =>
+            prev.map((item) => (item.index === index ? currentItem : item)),
+          );
         })
         .finally(() => {
           inFlight.current = Math.max(0, inFlight.current - 1);

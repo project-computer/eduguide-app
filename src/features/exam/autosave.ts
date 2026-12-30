@@ -242,19 +242,24 @@ export class AnswerAutosave {
 
 export interface OpenExamAutosaveOptions {
   attemptId: string;
+  /** Account that owns the running autosave; keeps instances separate on account switches. */
+  owner?: string;
   savedAnswers?: ExamAnswerInput[];
   send: (answers: ExamAnswerInput[], signal: AbortSignal) => Promise<void>;
   keepUnsaved: (answers: ExamAnswerInput[]) => void;
 }
 
 const running = new Map<string, AnswerAutosave>();
+const runningKey = (owner: string | undefined, attemptId: string): string =>
+  `${owner ?? ''}\u0000${attemptId}`;
 
 /**
- * One autosave per attempt while the attempt is alive. Re-opening the same
- * attempt (coming back to the screen) resumes the running one.
+ * One autosave per owner + attempt while the attempt is alive. Re-opening the
+ * same attempt (coming back to the screen) resumes the running one.
  */
 export function openExamAutosave(options: OpenExamAutosaveOptions): AnswerAutosave {
-  const current = running.get(options.attemptId);
+  const key = runningKey(options.owner, options.attemptId);
+  const current = running.get(key);
   if (current) {
     current.returnToPage();
     return current;
@@ -263,16 +268,19 @@ export function openExamAutosave(options: OpenExamAutosaveOptions): AnswerAutosa
     send: options.send,
     keepUnsaved: options.keepUnsaved,
     onStopped: () => {
-      if (running.get(options.attemptId) === autosave) running.delete(options.attemptId);
+      if (running.get(key) === autosave) running.delete(key);
     },
   });
-  running.set(options.attemptId, autosave);
+  running.set(key, autosave);
   return autosave;
 }
 
 /** Stops the autosave for good; closing also forgets the device copy. */
 export function finishExamAutosave(attemptId: string): void {
-  const autosave = running.get(attemptId);
-  running.delete(attemptId);
-  autosave?.close();
+  const suffix = `\u0000${attemptId}`;
+  for (const [key, autosave] of running) {
+    if (!key.endsWith(suffix)) continue;
+    running.delete(key);
+    autosave.close();
+  }
 }

@@ -7,7 +7,7 @@
 import { useCallback, useState } from 'react';
 
 import { useSession } from '@/features/auth/session-context';
-import { describeError } from '@/features/learning/api/client';
+import { describeError, isUnauthorizedError } from '@/features/learning/api/client';
 import { useRemote, type RemoteResource } from '@/features/learning/hooks';
 import { requireGraphQLClient } from '@/features/lms/runtime';
 
@@ -37,7 +37,7 @@ const getAssignmentsApi = (): AssignmentsApi =>
   createAssignmentsApi(requireGraphQLClient());
 
 export const useAssignments = (): AssignmentsState => {
-  const { session } = useSession();
+  const { session, expireSession } = useSession();
   const token = session?.token ?? null;
   const load = useCallback(async (accessToken: string): Promise<AssignmentsData> => {
     const api = getAssignmentsApi();
@@ -68,13 +68,17 @@ export const useAssignments = (): AssignmentsState => {
         reload();
         return true;
       } catch (error) {
+        if (isUnauthorizedError(error)) {
+          await expireSession();
+          return false;
+        }
         setActionError(describeError(error));
         return false;
       } finally {
         setSubmittingId(null);
       }
     },
-    [token, submittingId, reload],
+    [token, submittingId, reload, expireSession],
   );
 
   return {

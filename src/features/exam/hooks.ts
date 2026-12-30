@@ -246,6 +246,73 @@ export function useExamTimer({
   return buildTimerReturn(snapshot, totalSeconds > 0, startedAt);
 }
 
+export interface ExamDeadline {
+  hasTimeLimit: boolean;
+  isTimeUp: boolean;
+  timeLimitMinutes: number | null;
+  startedAt?: string | null;
+  clockOffsetMs?: number | null;
+  /** Reads the elapsed time from the wall clock when needed (e.g. on submit). */
+  elapsedSeconds: () => number;
+}
+
+/**
+ * Deadline watcher for the exam workspace. Unlike `useExamTimer` it does not
+ * update state every second: it schedules a single timeout for the deadline
+ * and only re-renders when time actually runs out. The visible countdown is a
+ * leaf `ExamClock`, so ticking never re-renders the answering screen.
+ */
+export function useExamDeadline({
+  timeLimitMinutes,
+  startedAt,
+  clockOffsetMs,
+}: Omit<UseExamTimerOptions, 'onTimeUp'>): ExamDeadline {
+  const totalSeconds = totalTimerSeconds(timeLimitMinutes);
+  const startedMs = useMemo(() => parseTimestampMs(startedAt), [startedAt]);
+  const offsetMs = clockOffsetMs ?? 0;
+  const compute = useCallback(
+    () => computeTimerSnapshot({ timeLimitMinutes, startedAt, clockOffsetMs: offsetMs }, Date.now()),
+    [timeLimitMinutes, startedAt, offsetMs],
+  );
+  const [isTimeUp, setIsTimeUp] = useState(() => compute().isTimeUp);
+
+  useEffect(() => {
+    setIsTimeUp(compute().isTimeUp);
+    if (startedMs === null || totalSeconds === 0) return;
+    const realDueMs = startedMs + totalSeconds * 1000 - offsetMs;
+    let id: ReturnType<typeof setTimeout> | null = null;
+    const schedule = () => {
+      const remainingMs = realDueMs - Date.now();
+      if (remainingMs <= 0) {
+        setIsTimeUp(true);
+        return;
+      }
+      id = setTimeout(() => setIsTimeUp(true), remainingMs);
+    };
+    schedule();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      if (id) clearTimeout(id);
+      schedule();
+    });
+    return () => {
+      if (id) clearTimeout(id);
+      subscription.remove();
+    };
+  }, [compute, startedMs, totalSeconds, offsetMs]);
+
+  const elapsedSeconds = useCallback(() => compute().elapsedSeconds, [compute]);
+
+  return {
+    hasTimeLimit: totalSeconds > 0,
+    isTimeUp,
+    timeLimitMinutes: timeLimitMinutes ?? null,
+    startedAt,
+    clockOffsetMs,
+    elapsedSeconds,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Autosave
 // ---------------------------------------------------------------------------
@@ -268,6 +335,10 @@ export function useExamAutosave(
   const [autosave, setAutosave] = useState<AnswerAutosave | null>(null);
   const attemptId = attempt?.attemptId ?? null;
   const savedAnswers = attempt?.savedAnswers;
+  // Always send with the current session: after sign-out the token is null,
+  // so a page-leave flush can never replay answers with a revoked token.
+  const authRef = useRef({ token, studentId });
+  authRef.current = { token, studentId };
 
   useEffect(() => {
     if (!attemptId || !token) return;
@@ -275,9 +346,17 @@ export function useExamAutosave(
     try {
       opened = openExamAutosave({
         attemptId,
+        owner: studentId ?? undefined,
         savedAnswers: savedAnswers ?? [],
-        send: (batch) => requireExamApi().saveExamAnswers(token, attemptId, batch),
-        keepUnsaved: (unsaved) => unsavedAnswersWriterFor(studentId).write(attemptId, unsaved),
+        send: (batch) => {
+          const currentToken = authRef.current.token;
+          if (!currentToken) return Promise.reject(new Error('Signed out'));
+          return requireExamApi().saveExamAnswers(currentToken, attemptId, batch);
+        },
+        keepUnsaved: (unsaved) => {
+          const currentStudent = authRef.current.studentId;
+          if (currentStudent) unsavedAnswersWriterFor(currentStudent).write(attemptId, unsaved);
+        },
       });
     } catch {
       return;

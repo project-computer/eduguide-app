@@ -21,13 +21,14 @@ import { useCatalogCourses, useEnrolledCourseIds } from '@/features/catalog/hook
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
+import { describeError, isUnauthorizedError } from '@/features/learning/api/client';
 import { requireGraphQLClient } from '@/features/lms/runtime';
 import { spacing } from '@/theme';
 import { isTablet } from '@/theme/responsive';
 
 /** Mobile port of the web CourseCatalogPage + CourseCatalogGrid. */
 const CatalogScreen = () => {
-  const { state: sessionState } = useSession();
+  const { state: sessionState, expireSession } = useSession();
   const token = sessionState.status === 'ready' ? sessionState.session.token : null;
   const catalog = useCatalogCourses(token);
   const enrollments = useEnrolledCourseIds();
@@ -67,8 +68,12 @@ const CatalogScreen = () => {
       );
       setLocallyEnrolled((previous) => new Set(previous).add(courseId));
       enrollments.reload();
-    } catch {
-      setEnrollError(tMobile('catalog.enrollFailed'));
+    } catch (error) {
+      if (isUnauthorizedError(error)) {
+        await expireSession();
+        return;
+      }
+      setEnrollError(describeError(error));
     } finally {
       enrollingRef.current = null;
       setEnrollingId(null);

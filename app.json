@@ -56,11 +56,8 @@
         "expo-font",
         {
           "fonts": [
-            "./assets/fonts/LineSeedSans-Thin.ttf",
             "./assets/fonts/LineSeedSans-Regular.ttf",
-            "./assets/fonts/LineSeedSans-Bold.ttf",
-            "./assets/fonts/LineSeedSans-ExtraBold.ttf",
-            "./assets/fonts/LineSeedSans-Heavy.ttf"
+            "./assets/fonts/LineSeedSans-Bold.ttf"
           ]
         }
       ]

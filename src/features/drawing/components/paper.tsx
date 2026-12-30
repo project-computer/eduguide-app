@@ -203,7 +203,7 @@ function LiveInk({ ink, color }: { ink: readonly InkPoint[]; color: string }) {
  * One finger draws (or erases) unless `readOnly`; two fingers pinch-zoom and
  * pan; a quick two-finger tap triggers undo (same as the web client).
  */
-export function Paper({
+function PaperComponent({
   question,
   strokes,
   storedHeight = 0,
@@ -788,6 +788,8 @@ export function Paper({
     </View>
   );
 }
+
+export const Paper = memo(PaperComponent);
 
 const styles = StyleSheet.create({
   box: {

@@ -8,6 +8,7 @@ import {
   rowsToPages,
   UNSENT_FORGET_AFTER_MS,
   unsentKey,
+  unsentPageKey,
   upsertUnsentRow,
   type UnsentPage,
   type UnsentPageRow,
@@ -36,6 +37,10 @@ function memoryStorage(): UnsentPagesStorage & { data: Map<string, string> } {
     setItem: async (key, value) => {
       data.set(key, value);
     },
+    removeItem: async (key) => {
+      data.delete(key);
+    },
+    getAllKeys: async () => [...data.keys()],
   };
 }
 
@@ -114,7 +119,7 @@ describe('unsent page row helpers', () => {
 });
 
 describe('createUnsentPages', () => {
-  it('stores one key per scope and round-trips write, read and remove', async () => {
+  it('stores one key per page and round-trips write, read and remove', async () => {
     const storage = memoryStorage();
     let clock = 5000;
     const store = createUnsentPages(storage, 'attempt:a1', () => clock);
@@ -125,7 +130,7 @@ describe('createUnsentPages', () => {
     store.write(page('q1', 's1', { ownRevisions: [1, 2] }));
     clock = 6000;
     store.write(page('q2', 's2'));
-    // A second write for q1 replaces the row rather than appending.
+    // A second write for q1 replaces the page key rather than appending.
     clock = 7000;
     store.write(page('q1', 's3', { revision: 200 }));
 
@@ -137,9 +142,14 @@ describe('createUnsentPages', () => {
         ['q2', 's2', 100],
       ],
     );
-    assert.deepEqual([...storage.data.keys()], [unsentKey('attempt:a1')]);
-    const stored = JSON.parse(storage.data.get(unsentKey('attempt:a1')) ?? '[]') as UnsentPageRow[];
-    assert.equal(stored.find((entry) => entry.questionId === 'q1')?.storedAt, 7000);
+    assert.deepEqual(
+      [...storage.data.keys()].sort(),
+      [unsentPageKey('attempt:a1', 'q1'), unsentPageKey('attempt:a1', 'q2')].sort(),
+    );
+    const stored = JSON.parse(
+      storage.data.get(unsentPageKey('attempt:a1', 'q1')) ?? '{}',
+    ) as UnsentPageRow;
+    assert.equal(stored.storedAt, 7000);
 
     // A stale stamp does not remove a newer backup.
     store.remove('q1', 's1');
@@ -181,11 +191,22 @@ describe('createUnsentPages', () => {
       (await store.read()).map((entry) => entry.questionId),
       ['new'],
     );
-    const raw = JSON.parse(storage.data.get(unsentKey('attempt:a')) ?? '[]') as UnsentPageRow[];
-    assert.deepEqual(
-      raw.map((entry) => entry.questionId),
-      ['new'],
+    const keys = [...storage.data.keys()];
+    assert.deepEqual(keys, [unsentPageKey('attempt:a', 'new')]);
+  });
+
+  it('migrates the legacy per-attempt array blob to per-page keys', async () => {
+    const storage = memoryStorage();
+    const now = 10_000;
+    storage.data.set(
+      unsentKey('attempt:legacy'),
+      JSON.stringify([row('q1', now - 1000, 'old-stamp')]),
     );
+    const store = createUnsentPages(storage, 'attempt:legacy', () => now);
+    const pages = await store.read();
+    assert.deepEqual(pages.map((entry) => [entry.questionId, entry.stamp]), [['q1', 'old-stamp']]);
+    assert.equal(storage.data.has(unsentKey('attempt:legacy')), false);
+    assert.equal(storage.data.has(unsentPageKey('attempt:legacy', 'q1')), true);
   });
 
   it('returns an empty list and swallows write failures when storage is broken', async () => {
@@ -194,6 +215,12 @@ describe('createUnsentPages', () => {
         throw new Error('no storage');
       },
       setItem: async () => {
+        throw new Error('no storage');
+      },
+      removeItem: async () => {
+        throw new Error('no storage');
+      },
+      getAllKeys: async () => {
         throw new Error('no storage');
       },
     };

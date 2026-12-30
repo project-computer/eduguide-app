@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
@@ -13,6 +13,7 @@ import {
 import { useTheme } from '@/hooks/use-theme';
 import { fontFamilies, radii, shadows, spacing } from '@/theme';
 
+import type { Stroke } from '../format';
 import type { HandwritingBook, SaveStatus } from '../handwriting-book';
 import { usePageView, useSaveStatus } from '../hooks';
 import { DEFAULT_SLOTS, INK_PALETTE, loadInkSlots, saveInkSlots } from '../ink';
@@ -35,7 +36,7 @@ const TOOLBAR_HEIGHT = 52;
  * Fills its parent (flex: 1); place it inside a flex column with a bounded
  * height and disable outer scrolling while the student is drawing.
  */
-export function PaperDesk({
+function PaperDeskComponent({
   book,
   question,
   framed = false,
@@ -96,6 +97,15 @@ export function PaperDesk({
   const paletteWidth = Math.min(300, Math.max(232, windowWidth - 24));
   const paletteLeft = Math.max(12, Math.min(70, windowWidth - 12 - paletteWidth));
   const color = slots[slot] ?? DEFAULT_SLOTS[0];
+  const handleChange = useCallback(
+    (next: Stroke[]) => book.commit(question.id, next),
+    [book, question.id],
+  );
+  const handleUndo = useCallback(() => book.undo(question.id), [book, question.id]);
+  const handleHeight = useCallback(
+    (id: string, height: number) => book.setHeight(id, height),
+    [book],
+  );
 
   return (
     <View style={styles.root}>
@@ -193,9 +203,9 @@ export function PaperDesk({
           tool={tool}
           color={color}
           onZoom={setZoom}
-          onChange={(next) => book.commit(question.id, next)}
-          onUndo={() => book.undo(question.id)}
-          onHeight={(id, h) => book.setHeight(id, h)}
+          onChange={handleChange}
+          onUndo={handleUndo}
+          onHeight={handleHeight}
         />
         <Text
           pointerEvents="none"
@@ -267,6 +277,8 @@ export function PaperDesk({
     </View>
   );
 }
+
+export const PaperDesk = memo(PaperDeskComponent);
 
 function InkDot({
   color,

@@ -18,18 +18,32 @@ const toSqliteDatabase = (database: SQLite.SQLiteDatabase): SqliteDatabase => ({
   withTransactionAsync: (task) => database.withTransactionAsync(task),
 });
 
-/**
- * Opens the app database, enables the pragmas the schema relies on and brings
- * the schema up to date. Foreign keys are what make deletes cascade correctly,
- * so they are enabled before any migration runs.
- */
-export const openAppDatabase = async (): Promise<SqliteDatabase> => {
+let databasePromise: Promise<SqliteDatabase> | null = null;
+
+const openAndMigrate = async (): Promise<SqliteDatabase> => {
   const nativeDatabase = await SQLite.openDatabaseAsync(DATABASE_NAME);
   await nativeDatabase.execAsync(`
     PRAGMA journal_mode = WAL;
+    PRAGMA synchronous = NORMAL;
+    PRAGMA busy_timeout = 5000;
     PRAGMA foreign_keys = ON;
   `);
   const database = toSqliteDatabase(nativeDatabase);
   await runMigrations(database);
   return database;
+};
+
+/**
+ * Opens the app database once per process: pragmas and migrations run on the
+ * first call and every caller shares the same handle. A failed open is not
+ * cached so the next call can retry.
+ */
+export const openAppDatabase = (): Promise<SqliteDatabase> => {
+  if (databasePromise === null) {
+    databasePromise = openAndMigrate().catch((error: unknown) => {
+      databasePromise = null;
+      throw error;
+    });
+  }
+  return databasePromise;
 };

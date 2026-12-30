@@ -140,8 +140,9 @@ const ExamResultView = ({
         })
       : inkPages;
   const inkedPages = workPages.filter((page) => page.strokes.length > 0);
+  const workIndexByQuestion = new Map(workPages.map((page, index) => [page.questionId, index]));
   const foundOpenIndex =
-    openQuestionId === null ? -1 : workPages.findIndex((page) => page.questionId === openQuestionId);
+    openQuestionId === null ? -1 : (workIndexByQuestion.get(openQuestionId) ?? -1);
   const viewerOpenIndex = foundOpenIndex >= 0 ? foundOpenIndex : null;
   const handleViewerOpen = (index: number | null): void => {
     setOpenQuestionId(index === null ? null : (workPages[index]?.questionId ?? null));
@@ -409,7 +410,7 @@ const ExamResultView = ({
                 const dotColor = none ? theme.muted : right ? theme.done : theme.wrong;
                 const dotIcon = none ? 'remove' : right ? 'check' : 'close';
                 const fg = none ? theme.soft : right ? theme.doneForeground : theme.wrongForeground;
-                const workIndex = workPages.findIndex((p) => p.questionId === q.questionId);
+                const workIndex = workIndexByQuestion.get(q.questionId) ?? -1;
                 return (
                   <View
                     key={q.questionId}

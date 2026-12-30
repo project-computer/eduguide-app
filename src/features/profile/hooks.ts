@@ -7,7 +7,7 @@
 import { useCallback, useState } from 'react';
 
 import { useSession } from '@/features/auth/session-context';
-import { describeError } from '@/features/learning/api/client';
+import { describeError, isUnauthorizedError } from '@/features/learning/api/client';
 import { useRemote, type RemoteResource } from '@/features/learning/hooks';
 import { requireGraphQLClient } from '@/features/lms/runtime';
 
@@ -29,7 +29,7 @@ export type ProfileState = {
 const getProfileApi = (): ProfileApi => createProfileApi(requireGraphQLClient());
 
 export const useProfile = (): ProfileState => {
-  const { session, updateUser } = useSession();
+  const { session, updateUser, expireSession } = useSession();
   const token = session?.token ?? null;
   const userId = session?.user.id ?? '';
   const load = useCallback(
@@ -58,13 +58,17 @@ export const useProfile = (): ProfileState => {
         reload();
         return true;
       } catch (error) {
+        if (isUnauthorizedError(error)) {
+          await expireSession();
+          return false;
+        }
         setActionError(describeError(error));
         return false;
       } finally {
         setSaving(false);
       }
     },
-    [token, saving, updateUser, reload],
+    [token, saving, updateUser, reload, expireSession],
   );
 
   return { resource: { state, reload }, saving, actionError, save };

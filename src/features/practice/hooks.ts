@@ -6,7 +6,7 @@
  * `saved`; a failure is recorded as `failed` and can be retried.
  */
 
-import { useCallback, useEffect, useReducer, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 
 import { openAppDatabase } from '@/database';
 import { useAnalytics } from '@/features/analytics/provider';
@@ -99,6 +99,9 @@ export const usePracticeAttempt = (
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  // One serialized queue per question: a quick second choice waits until the
+  // first answer is acknowledged so local rows and server calls stay in order.
+  const sendQueues = useRef(new Map<string, Promise<void>>());
 
   const sendAnswer = useCallback(
     async (
@@ -149,6 +152,14 @@ export const usePracticeAttempt = (
         dispatch({ type: 'answer-saved', questionId, value, savedAt: ack.savedAt });
       } catch (error) {
         if (isUnauthorizedError(error)) {
+          const message = describeError(error);
+          await markAnswerFailed(db, accountId, {
+            attemptId,
+            questionId,
+            value,
+            message,
+          }).catch(() => undefined);
+          dispatch({ type: 'answer-save-failed', questionId, value, message });
           track({
             name: 'sync_failure',
             properties: { operation: 'answer_save', reason: 'unauthorized' },
@@ -172,6 +183,26 @@ export const usePracticeAttempt = (
       }
     },
     [token, accountId, expireSession, track, captureError],
+  );
+
+  const enqueueSend = useCallback(
+    (
+      attemptId: string,
+      questionId: string,
+      questionIndex: number,
+      value: PracticeAnswerValue,
+    ): void => {
+      const key = `${attemptId}:${questionId}`;
+      const previous = sendQueues.current.get(key) ?? Promise.resolve();
+      const next = previous
+        .catch(() => undefined)
+        .then(() => sendAnswer(attemptId, questionId, questionIndex, value));
+      sendQueues.current.set(key, next);
+      void next.finally(() => {
+        if (sendQueues.current.get(key) === next) sendQueues.current.delete(key);
+      });
+    },
+    [sendAnswer],
   );
 
   useEffect(() => {
@@ -225,7 +256,7 @@ export const usePracticeAttempt = (
         // stored it. Re-send it and let the ack or the failure decide.
         for (const answer of answers) {
           if (answer.status === 'pending') {
-            void sendAnswer(attemptId, answer.questionId, answer.questionIndex, answer.value);
+            enqueueSend(attemptId, answer.questionId, answer.questionIndex, answer.value);
           }
         }
       } catch (error) {
@@ -235,6 +266,7 @@ export const usePracticeAttempt = (
             name: 'sync_failure',
             properties: { operation: 'fetch', reason: 'unauthorized' },
           });
+          setLoading(false);
           await expireSession();
           return;
         }
@@ -258,7 +290,7 @@ export const usePracticeAttempt = (
     practiceSetTitle,
     reloadKey,
     expireSession,
-    sendAnswer,
+    enqueueSend,
     track,
   ]);
 
@@ -274,9 +306,9 @@ export const usePracticeAttempt = (
       );
       if (questionIndex < 0) return;
       dispatch({ type: 'answer-changed', questionId, value });
-      void sendAnswer(state.attemptId, questionId, questionIndex, value);
+      enqueueSend(state.attemptId, questionId, questionIndex, value);
     },
-    [practiceSet, state.attemptId, state.status, sendAnswer],
+    [practiceSet, state.attemptId, state.status, enqueueSend],
   );
 
   const retry = useCallback(
@@ -296,9 +328,9 @@ export const usePracticeAttempt = (
       );
       if (questionIndex < 0) return;
       dispatch({ type: 'answer-retry', questionId });
-      void sendAnswer(state.attemptId, questionId, questionIndex, current.value);
+      enqueueSend(state.attemptId, questionId, questionIndex, current.value);
     },
-    [practiceSet, state.answers, state.attemptId, state.status, sendAnswer],
+    [practiceSet, state.answers, state.attemptId, state.status, enqueueSend],
   );
 
   const submit = useCallback((): void => {
@@ -320,6 +352,7 @@ export const usePracticeAttempt = (
         }
       } catch (error) {
         if (isUnauthorizedError(error)) {
+          dispatch({ type: 'submit-failed', message: describeError(error) });
           track({
             name: 'sync_failure',
             properties: { operation: 'submit', reason: 'unauthorized' },

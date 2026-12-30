@@ -99,6 +99,12 @@ The student-facing web client is ported to Expo Router routes:
   pinch/pan, CMYK ink slots, undo/redo, page document sync to the LMS
   handwriting API and a read-only handwriting viewer.
 
+## Architecture and production plan
+
+See [`docs/architecture-and-production-plan.md`](docs/architecture-and-production-plan.md)
+for the local storage model, database bottlenecks and backup/recovery plan,
+the production risk register, and the phased rollout plan.
+
 ## Tests
 
 ```bash

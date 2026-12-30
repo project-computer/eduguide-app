@@ -11,6 +11,7 @@ import { useTranslation } from '@/i18n';
 import { radii, spacing } from '@/theme';
 
 import { choiceButtonLabel } from '../format';
+import { useExamTimer } from '../hooks';
 import type { QuestionStatus } from '../state';
 import type { ExamQuestion } from '../types';
 import { QuestionPickerModal } from './question-picker-modal';
@@ -25,8 +26,9 @@ export type ExamAnsweringProps = {
   totalQuestions: number;
   statuses: readonly QuestionStatus[];
   hasTimeLimit: boolean;
-  remainingSeconds: number;
-  formattedRemaining: string;
+  timeLimitMinutes: number | null;
+  startedAt?: string | null;
+  clockOffsetMs?: number | null;
   selectedAnswer?: string;
   isSubmitting: boolean;
   submitFailed: boolean;
@@ -45,6 +47,57 @@ export type ExamAnsweringProps = {
   onToggleStar: () => void;
 };
 
+const RunningClock = ({
+  timeLimitMinutes,
+  startedAt,
+  clockOffsetMs,
+}: {
+  timeLimitMinutes: number | null;
+  startedAt?: string | null;
+  clockOffsetMs?: number | null;
+}) => {
+  const { t } = useTranslation('answering');
+  const theme = useTheme();
+  const timer = useExamTimer({ timeLimitMinutes, startedAt, clockOffsetMs });
+  const lowTime = timer.hasTimeLimit && timer.remainingSeconds < 60;
+
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${t('timeLeft')} ${timer.formattedRemaining}`}
+      style={styles.clock}>
+      <Icon name="timer" size={18} tintColor={lowTime ? theme.destructive : theme.foreground} />
+      <ThemedText
+        type="labelStrong"
+        style={[styles.clockText, { color: lowTime ? theme.destructive : theme.foreground }]}>
+        {timer.formattedRemaining}
+      </ThemedText>
+    </View>
+  );
+};
+
+/** Isolated one-second countdown so ticking never re-renders the paper screen. */
+const ExamClock = ({
+  hasTimeLimit,
+  timeLimitMinutes,
+  startedAt,
+  clockOffsetMs,
+}: {
+  hasTimeLimit: boolean;
+  timeLimitMinutes: number | null;
+  startedAt?: string | null;
+  clockOffsetMs?: number | null;
+}) => {
+  if (!hasTimeLimit) return <View style={styles.clock} />;
+  return (
+    <RunningClock
+      timeLimitMinutes={timeLimitMinutes}
+      startedAt={startedAt}
+      clockOffsetMs={clockOffsetMs}
+    />
+  );
+};
+
 /**
  * Touch-first exam answering screen, modelled on the web `ExamPaperAnswering`:
  * the question is answered on the paper desk (handwriting book) and the answer
@@ -60,8 +113,9 @@ export const ExamAnswering = ({
   totalQuestions,
   statuses,
   hasTimeLimit,
-  remainingSeconds,
-  formattedRemaining,
+  timeLimitMinutes,
+  startedAt,
+  clockOffsetMs,
   selectedAnswer,
   isSubmitting,
   submitFailed,
@@ -87,7 +141,6 @@ export const ExamAnswering = ({
 
   const locked = isSubmitting || isTimeUp;
   const isLast = currentIndex >= totalQuestions - 1;
-  const lowTime = hasTimeLimit && remainingSeconds < 60;
   const place = t('questionFrom', { current: currentIndex + 1, total: totalQuestions });
   const unanswered = statuses.flatMap((status, i) =>
     status === 'answered' ? [] : [i + 1],
@@ -103,25 +156,12 @@ export const ExamAnswering = ({
           styles.topBar,
           { backgroundColor: theme.nav, borderBottomColor: theme.navBorder },
         ]}>
-        {hasTimeLimit ? (
-          <View
-            accessible
-            accessibilityLabel={`${t('timeLeft')} ${formattedRemaining}`}
-            style={styles.clock}>
-            <Icon
-              name="timer"
-              size={18}
-              tintColor={lowTime ? theme.destructive : theme.foreground}
-            />
-            <ThemedText
-              type="labelStrong"
-              style={[styles.clockText, { color: lowTime ? theme.destructive : theme.foreground }]}>
-              {formattedRemaining}
-            </ThemedText>
-          </View>
-        ) : (
-          <View style={styles.clock} />
-        )}
+        <ExamClock
+          hasTimeLimit={hasTimeLimit}
+          timeLimitMinutes={timeLimitMinutes}
+          startedAt={startedAt}
+          clockOffsetMs={clockOffsetMs}
+        />
 
         <View style={styles.topActions}>
           <Pressable

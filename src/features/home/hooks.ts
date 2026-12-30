@@ -32,9 +32,15 @@ export const useSecondsLeft = (dueAt: string, clockOffsetMs: number): number => 
   const [left, setLeft] = useState(() => secondsUntil(dueAt, clockOffsetMs));
 
   useEffect(() => {
-    const update = (): void => setLeft(secondsUntil(dueAt, clockOffsetMs));
-    update();
-    const timer = setInterval(update, 1000);
+    const update = (): number => {
+      const next = secondsUntil(dueAt, clockOffsetMs);
+      setLeft(next);
+      return next;
+    };
+    if (update() <= 0) return;
+    const timer = setInterval(() => {
+      if (update() <= 0) clearInterval(timer);
+    }, 1000);
     return () => clearInterval(timer);
   }, [dueAt, clockOffsetMs]);
 

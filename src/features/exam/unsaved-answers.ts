@@ -121,6 +121,7 @@ export async function writeUnsavedAnswers(
   answers: readonly ExamAnswerInput[],
   load: StorageLoader = loadKvStorage,
   now: number = Date.now(),
+  sweepExpired: boolean = true,
 ): Promise<void> {
   if (!studentId) return;
   try {
@@ -130,7 +131,7 @@ export async function writeUnsavedAnswers(
       await storage.removeItem(key);
       return;
     }
-    await forgetOldEntries(storage, now);
+    if (sweepExpired) await forgetOldEntries(storage, now);
     const entry: Entry = {
       storedAt: now,
       answers: answers.map((a) => ({
@@ -157,12 +158,15 @@ export const createUnsavedAnswersWriter = (
   now: () => number = Date.now,
 ): UnsavedAnswersWriter => {
   let chain: Promise<void> = Promise.resolve();
+  let swept = false;
   return {
     write: (attemptId, answers) => {
       if (!studentId) return;
       const snapshot = answers.map((a) => ({ ...a }));
+      const sweep = !swept;
+      swept = true;
       chain = chain
-        .then(() => writeUnsavedAnswers(studentId, attemptId, snapshot, load, now()))
+        .then(() => writeUnsavedAnswers(studentId, attemptId, snapshot, load, now(), sweep))
         .catch(() => undefined);
     },
     flush: () => chain,

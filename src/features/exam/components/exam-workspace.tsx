@@ -1,5 +1,5 @@
 import { Stack, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { EmptyState, ErrorState, Icon, Screen, Spinner } from '@/components/ui';
@@ -15,8 +15,8 @@ import { takePendingAttempt } from '../handoff';
 import {
   useAnsweringBook,
   useExamAutosave,
+  useExamDeadline,
   useExamState,
-  useExamTimer,
 } from '../hooks';
 import { applyStarToggle, toStarredSet } from '../starred-ids';
 import { questionStatuses } from '../state';
@@ -135,7 +135,7 @@ export const ExamWorkspace = ({ route }: ExamWorkspaceProps) => {
   const { status: saveStatus, autosave } = useExamAutosave(examData, examState.answers);
   const book = useAnsweringBook(examData?.attemptId ?? null);
 
-  const timer = useExamTimer({
+  const deadline = useExamDeadline({
     timeLimitMinutes: examData?.timeLimit ?? null,
     startedAt: examData?.startedAt ?? null,
     clockOffsetMs: examData?.clockOffsetMs ?? 0,
@@ -144,18 +144,26 @@ export const ExamWorkspace = ({ route }: ExamWorkspaceProps) => {
   // Latest values for async callbacks, kept in refs like the web workspace.
   const examDataRef = useRef(examData);
   const examStateRef = useRef(examState);
-  const timerRef = useRef(timer);
+  const deadlineRef = useRef(deadline);
   const bookRef = useRef(book);
   const autosaveRef = useRef(autosave);
   const routeRef = useRef(route);
   useEffect(() => {
     examDataRef.current = examData;
     examStateRef.current = examState;
-    timerRef.current = timer;
+    deadlineRef.current = deadline;
     bookRef.current = book;
     autosaveRef.current = autosave;
     routeRef.current = route;
   });
+
+  const statuses = useMemo(
+    () =>
+      examData
+        ? questionStatuses(examData.questions, examState.answers, examState.passed, examState.currentIndex)
+        : [],
+    [examData, examState.answers, examState.passed, examState.currentIndex],
+  );
 
   const openResult = useCallback(
     (attemptId: string, automatic: boolean) => {
@@ -344,7 +352,7 @@ export const ExamWorkspace = ({ route }: ExamWorkspaceProps) => {
       try {
         const result = await requireExamApi().submitExam(token, data.attemptId, {
           answers: examStateRef.current.getAllAnswers(),
-          timeSpentSeconds: timerRef.current.elapsedSeconds,
+          timeSpentSeconds: deadlineRef.current.elapsedSeconds(),
         });
         finishExamAutosave(data.attemptId);
         openResult(result.attemptId || data.attemptId, automatic);
@@ -371,7 +379,7 @@ export const ExamWorkspace = ({ route }: ExamWorkspaceProps) => {
   const autoSubmittedRef = useRef<string | null>(null);
   const attemptId = examData?.attemptId ?? null;
   useEffect(() => {
-    if (!timer.isTimeUp || !attemptId) return;
+    if (!deadline.isTimeUp || !attemptId) return;
     if (autoSubmittedRef.current !== attemptId) {
       autoSubmittedRef.current = attemptId;
       setConfirmOpen(false);
@@ -381,10 +389,10 @@ export const ExamWorkspace = ({ route }: ExamWorkspaceProps) => {
     if (!submitFailed) return;
     const id = setTimeout(() => void doSubmitRef.current(true), RETRY_SUBMIT_MS);
     return () => clearTimeout(id);
-  }, [timer.isTimeUp, attemptId, submitFailed]);
+  }, [deadline.isTimeUp, attemptId, submitFailed]);
 
   const handleRequestSubmit = useCallback(() => {
-    if (timerRef.current.isTimeUp || submittingRef.current) return;
+    if (deadlineRef.current.isTimeUp || submittingRef.current) return;
     setConfirmOpen(true);
   }, []);
 
@@ -398,7 +406,7 @@ export const ExamWorkspace = ({ route }: ExamWorkspaceProps) => {
   }, []);
 
   const handleRetrySubmit = useCallback(() => {
-    void doSubmitRef.current(timerRef.current.isTimeUp);
+    void doSubmitRef.current(deadlineRef.current.isTimeUp);
   }, []);
 
   const handleToggleStar = useCallback(async () => {
@@ -428,12 +436,6 @@ export const ExamWorkspace = ({ route }: ExamWorkspaceProps) => {
 
   if (phase === 'active' && examData) {
     const currentQuestion = examState.currentQuestion;
-    const statuses = questionStatuses(
-      examData.questions,
-      examState.answers,
-      examState.passed,
-      examState.currentIndex,
-    );
     const title = route.title ?? (examData.title || tExam('startScreen.badge'));
     const note =
       route.chunk !== undefined ? tMobile('answering.noteChunk', { chunk: route.chunk }) : undefined;
@@ -476,14 +478,15 @@ export const ExamWorkspace = ({ route }: ExamWorkspaceProps) => {
           currentIndex={examState.currentIndex}
           totalQuestions={examState.totalQuestions}
           statuses={statuses}
-          hasTimeLimit={timer.hasTimeLimit}
-          remainingSeconds={timer.remainingSeconds}
-          formattedRemaining={timer.formattedRemaining}
+          hasTimeLimit={deadline.hasTimeLimit}
+          timeLimitMinutes={deadline.timeLimitMinutes}
+          startedAt={deadline.startedAt}
+          clockOffsetMs={deadline.clockOffsetMs}
           selectedAnswer={currentAnswer?.studentAnswer}
           isSubmitting={isSubmitting}
           submitFailed={submitFailed}
           answersNotSaved={saveStatus === 'error'}
-          isTimeUp={timer.isTimeUp}
+          isTimeUp={deadline.isTimeUp}
           isStarred={starredIds.has(currentQuestion.id)}
           confirmOpen={confirmOpen}
           onSelectChoice={(choice) => examState.setAnswer(currentQuestion.id, choice)}

@@ -6,7 +6,7 @@
 import { useCallback, useState } from 'react';
 
 import { useSession } from '@/features/auth/session-context';
-import { describeError } from '@/features/learning/api/client';
+import { describeError, isUnauthorizedError } from '@/features/learning/api/client';
 import { useRemote, type RemoteResource } from '@/features/learning/hooks';
 import { requireGraphQLClient } from '@/features/lms/runtime';
 
@@ -31,7 +31,7 @@ export type NotificationsState = {
 };
 
 export const useNotifications = (): NotificationsState => {
-  const { session } = useSession();
+  const { session, expireSession } = useSession();
   const token = session?.token ?? null;
   const load = useCallback(
     (accessToken: string) =>
@@ -51,12 +51,16 @@ export const useNotifications = (): NotificationsState => {
         await getNotificationsApi().markRead(token, id);
         reload();
       } catch (error) {
+        if (isUnauthorizedError(error)) {
+          await expireSession();
+          return;
+        }
         setActionError(describeError(error));
       } finally {
         setPendingId(null);
       }
     },
-    [token, pendingId, reload],
+    [token, pendingId, reload, expireSession],
   );
 
   const markAllRead = useCallback(async (): Promise<void> => {
@@ -67,11 +71,15 @@ export const useNotifications = (): NotificationsState => {
       await getNotificationsApi().markAllRead(token);
       reload();
     } catch (error) {
+      if (isUnauthorizedError(error)) {
+        await expireSession();
+        return;
+      }
       setActionError(describeError(error));
     } finally {
       setPendingId(null);
     }
-  }, [token, pendingId, reload]);
+  }, [token, pendingId, reload, expireSession]);
 
   return {
     resource: { state, reload },
