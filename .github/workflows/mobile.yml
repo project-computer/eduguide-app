@@ -77,13 +77,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Generate the native Android project
         run: pnpm exec expo prebuild --platform android --no-install
-      - name: Build the debug APK
-        run: ./gradlew assembleDebug --no-daemon
+      - name: Build the debug and release APKs
+        run: ./gradlew assembleDebug assembleRelease --no-daemon
         working-directory: android
       - uses: actions/upload-artifact@v7
         with:
-          name: eduguide-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: eduguide-apks
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/release/app-release.apk
       - name: Publish the rolling sideload release
         if: github.event_name != 'pull_request'
         env:
@@ -92,5 +94,10 @@ jobs:
           gh release view mobile-latest >/dev/null 2>&1 ||
             gh release create mobile-latest --prerelease \
               --title "Mobile latest" \
-              --notes "Rolling debug APK for sideload testing."
-          gh release upload mobile-latest android/app/build/outputs/apk/debug/app-debug.apk --clobber
+              --notes "Rolling Android builds for sideload testing.
+
+          - app-release.apk - standalone release build (JS bundled, debug-signed): install and run without a dev server.
+          - app-debug.apk - debug build from CI."
+          gh release upload mobile-latest \
+            android/app/build/outputs/apk/debug/app-debug.apk \
+            android/app/build/outputs/apk/release/app-release.apk --clobber

@@ -110,8 +110,9 @@ pnpm test:component        # jest-expo component tests
 `.github/workflows/mobile.yml` runs on a public repository:
 
 - **check** - `pnpm install --frozen-lockfile`, TypeScript, tests.
-- **android** - `expo prebuild`, Gradle `assembleDebug`, APK artifact and the
-  `mobile-latest` release upload.
+- **android** - `expo prebuild`, Gradle `assembleDebug` and `assembleRelease`,
+  both APKs as artifacts and uploaded to the `mobile-latest` pre-release on
+  non-PR runs.
 
 Public visibility exists so the CI minutes are free; publishing a build is not a
 promise of support.
