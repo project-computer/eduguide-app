@@ -63,8 +63,47 @@ The app mirrors the EduGuide web client (`eduguide/client`) design system:
 - **Language** - the app is Thai-only like the web client. Locale namespaces
   from `client/src/infra/i18n/locales` are copied to `src/i18n/locales`
   (`app.json` holds strings that only exist in the mobile app) and initialised
-  in `src/i18n/config.ts` with `lng: 'th'`. User-facing strings go through
+  in `src/i18n/config.ts` with `lng: 'th'`. Mobile-only namespaces
+  (`app`, `mobileDrawing`, `mobileExam`, `mobileLearn`, `mobileAccount`) cover
+  strings that have no web equivalent. User-facing strings go through
   `useTranslation`, never hardcoded.
+- **Brand** - the launcher icon uses the Enhance tree mark cut from
+  `assets/images/logo-enhance.png` (`icon.png`, adaptive
+  foreground/background/monochrome, favicon); the splash screen shows the full
+  Enhance logo.
+- **Native tab bar** - the bottom tabs' labels also use LINE Seed Sans: the
+  faces are embedded natively through the `expo-font` config plugin in
+  `app.json` (Android resolves the native tab bar font from
+  `assets/fonts/`) and `src/components/app-tabs.tsx` sets `labelStyle` to the
+  same families.
+
+## Student features
+
+The student-facing web client is ported to Expo Router routes:
+
+- **Account** - sign in, register, forgot/reset password, profile shortcuts.
+- **Learning** - home, courses, course structure, lessons, search,
+  notifications, assignments, progress dashboard, certificates, course catalog
+  with self-enroll.
+- **Exams / practice** - exam hub (`/examinations`), paper/touch-board exam
+  answering (`/exam/[quizId]`) with handwriting sync, autosave, timer,
+  position picker and submit confirmation; result/review with handwriting
+  viewer (`/exam/result/[attemptId]`), history (`/exam/history/[quizId]`),
+  mock, starred and mixed exams, true/false quiz (`/quiz/tf/[quizId]`),
+  practice hub (`/practice`).
+- **Homework** - homework hub (`/homework/[quizId]`) and homework sets
+  (`/homework-set/[setId]`) with chunk practice, review and round results.
+- **Touch board** (`src/features/drawing`) - finger drawing/erasing, two-finger
+  pinch/pan, CMYK ink slots, undo/redo, page document sync to the LMS
+  handwriting API and a read-only handwriting viewer.
+
+## Tests
+
+```bash
+pnpm exec tsc --noEmit     # typecheck
+pnpm test                  # Node unit tests (node --test + tsx)
+pnpm test:component        # jest-expo component tests
+```
 
 ## CI
 
