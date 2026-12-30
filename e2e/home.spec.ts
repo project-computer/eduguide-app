@@ -11,7 +11,7 @@ test.describe('home', () => {
     await page.goto('/sign-in');
 
     await expect(page.getByText('เข้าสู่ระบบ').first()).toBeVisible();
-    await expect(page.getByLabel('อีเมล')).toBeVisible();
-    await expect(page.getByLabel('รหัสผ่าน')).toBeVisible();
+    await expect(page.getByLabel('อีเมล', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('รหัสผ่าน', { exact: true })).toBeVisible();
   });
 });
